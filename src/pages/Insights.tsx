@@ -101,7 +101,7 @@ export function Insights() {
   const chartData = useMemo(() => rangeFocusMinutes(sessions, rangeDays), [sessions, rangeDays]);
   const rangeTotal = useMemo(() => chartData.reduce((sum, d) => sum + d.minutes, 0), [chartData]);
   const monthlyData = useMemo(() => monthlyFocusMinutes(sessions), [sessions]);
-  const totalFocusMinutes = focusSessions.reduce((s, se) => s + se.durationMinutes, 0);
+  const totalFocusMinutes = Math.round(focusSessions.reduce((s, se) => s + se.durationMinutes, 0));
   const longestStreak = useMemo(() => longestFocusStreak(sessions), [sessions]);
   const avgSession =
   totalSessionsCompleted > 0 ?
@@ -225,7 +225,7 @@ export function Insights() {
                   <p className="text-xs text-neutral-500">{formatMinutes(s.minutes)} · {s.pct}%</p>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-                  <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-ember-500" style={{ width: `${Math.max(4, s.pct)}%` }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-ember-500" style={{ width: `${Math.round(Math.max(4, s.pct))}%` }} />
                 </div>
               </div>
             )}

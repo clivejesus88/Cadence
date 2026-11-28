@@ -178,7 +178,7 @@ export function Home() {
               className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
               <span
                 className="block h-full rounded-full bg-white/80 transition-[width]"
-                style={{ width: `${Math.min(100, (todayMinutes / Math.max(1, dailyGoalMinutes)) * 100)}%` }}
+                style={{ width: `${Math.round(Math.min(100, (todayMinutes / Math.max(1, dailyGoalMinutes)) * 100))}%` }}
               />
             </div>
           </div>

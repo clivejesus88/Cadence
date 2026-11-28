@@ -71,7 +71,7 @@ export function Profile() {
 
   const allRemindersOff =
     !preferences.sessionReminders && !preferences.taskReminders && !preferences.dailySummary;
-  const totalMinutes = sessions.filter((s) => s.type === 'focus' && s.completed).reduce((sum, s) => sum + s.durationMinutes, 0);
+  const totalMinutes = Math.round(sessions.filter((s) => s.type === 'focus' && s.completed).reduce((sum, s) => sum + s.durationMinutes, 0));
   const earnedBadges = badges.filter((badge) => badge.earned).length;
   const xpToNextLevel = Math.max(0, level.xpForLevel - level.xpIntoLevel);
   const nextLevel = level.level < 99 ? levelFromXp(level.xp + xpToNextLevel) : null;
@@ -151,7 +151,7 @@ export function Profile() {
                 className="relative h-2 overflow-hidden rounded-full bg-white/[0.07]">
                 <div
                   className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-ember-400 via-amber-300 to-amber-100 transition-[width]"
-                  style={{ width: `${level.progress * 100}%` }}
+                  style={{ width: `${Math.round(level.progress * 100)}%` }}
                 />
                 <div aria-hidden="true" className="absolute inset-y-0 left-1/4 w-px bg-[#15191d]/60" />
                 <div aria-hidden="true" className="absolute inset-y-0 left-1/2 w-px bg-[#15191d]/60" />

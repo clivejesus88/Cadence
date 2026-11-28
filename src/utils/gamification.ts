@@ -11,6 +11,7 @@ import {
   CrownIcon
 } from 'lucide-react';
 import { FocusSession } from '../types/session';
+import { roundWhole } from './time';
 
 const FOCUS_BONUS_PER_SESSION = 5;
 
@@ -75,7 +76,7 @@ export function levelFromXp(xp: number): LevelInfo {
 
 export function xpFromSessions(sessions: FocusSession[]): number {
   const focused = sessions.filter((s) => s.type === 'focus' && s.completed);
-  const minutes = focused.reduce((sum, s) => sum + s.durationMinutes, 0);
+  const minutes = roundWhole(focused.reduce((sum, s) => sum + s.durationMinutes, 0));
   return minutes + focused.length * FOCUS_BONUS_PER_SESSION;
 }
 
@@ -98,9 +99,10 @@ function longestStreak(sessions: FocusSession[]): number {
 
 export function todayGoalMinutes(sessions: FocusSession[], date = new Date()): number {
   const key = format(date, 'yyyy-MM-dd');
-  return sessions
+  const minutes = sessions
     .filter((s) => s.date === key && s.type === 'focus' && s.completed)
     .reduce((sum, s) => sum + s.durationMinutes, 0);
+  return roundWhole(minutes);
 }
 
 export function goalMet(sessions: FocusSession[], goalMinutes: number, date = new Date()): boolean {
@@ -126,7 +128,7 @@ export function evaluateBadges(
 ): BadgeStatus[] {
   const focused = sessions.filter((s) => s.type === 'focus' && s.completed);
   const totalSessions = focused.length;
-  const totalMinutes = focused.reduce((sum, s) => sum + s.durationMinutes, 0);
+  const totalMinutes = roundWhole(focused.reduce((sum, s) => sum + s.durationMinutes, 0));
   const best = longestStreak(sessions);
   const last7GoalDays = weeklyGoalDays(sessions, goalMinutes);
 
@@ -173,7 +175,7 @@ export function buildStats(
   return {
     xp,
     level: levelFromXp(xp),
-    totalFocusMinutes: focused.reduce((sum, s) => sum + s.durationMinutes, 0),
+    totalFocusMinutes: roundWhole(focused.reduce((sum, s) => sum + s.durationMinutes, 0)),
     totalSessions: focused.length,
     currentStreak,
     longestStreak: longestStreak(sessions),

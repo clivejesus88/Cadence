@@ -111,14 +111,14 @@ export function InsightTipCarousel({ tips }: InsightTipCarouselProps) {
               className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
               style={{
                 width: `${tips.length * 100}%`,
-                transform: `translateX(-${activeIndex * (100 / tips.length)}%)`
+                transform: `translateX(-${Math.round(activeIndex * (100 / tips.length))}%)`
               }}>
               {tips.map((tip, index) => (
                 <p
                   key={tip}
                   aria-hidden={index !== activeIndex}
                   className="flex-shrink-0 pr-2 text-sm leading-relaxed text-neutral-200"
-                  style={{ flexBasis: `${100 / tips.length}%` }}>
+                  style={{ flexBasis: `${Math.round(100 / tips.length)}%` }}>
                   {tip}
                 </p>
               ))}

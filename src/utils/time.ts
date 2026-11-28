@@ -1,3 +1,7 @@
+export function roundWhole(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+}
+
 export function formatCountdown(totalSeconds: number): string {
   const safeSeconds = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(safeSeconds / 3600);

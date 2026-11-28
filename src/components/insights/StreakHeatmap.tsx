@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addDays, format, startOfWeek, subDays } from 'date-fns';
 import { FocusSession } from '../../types/session';
+import { roundWhole } from '../../utils/time';
 
 interface StreakHeatmapProps {
   sessions: FocusSession[];
@@ -20,7 +21,7 @@ export function StreakHeatmap({ sessions }: StreakHeatmapProps) {
   sessions
     .filter((s) => s.type === 'focus' && s.completed)
     .forEach((s) => {
-      minutesByDate.set(s.date, (minutesByDate.get(s.date) ?? 0) + s.durationMinutes);
+      minutesByDate.set(s.date, roundWhole((minutesByDate.get(s.date) ?? 0) + s.durationMinutes));
     });
 
   const max = Math.max(...Array.from(minutesByDate.values()), 1);

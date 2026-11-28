@@ -3,6 +3,7 @@ import { db, SyncTableName, SyncStateRow } from './db';
 import { getSyncUserId } from './repo';
 import { TaskRow, SessionRow, PreferencesRow, ProfileRow } from './db';
 import { sanitizeText, sanitizeEmail, sanitizeAvatarUrl, sanitizeBlockingRules } from '../utils/sanitize';
+import { roundWhole } from '../utils/time';
 
 type RemoteTable = 'tasks' | 'focus_sessions' | 'preferences' | 'profile';
 
@@ -29,12 +30,14 @@ function taskToRemote(row: TaskRow, uid: string): Record<string, unknown> {
 }
 
 function sessionToRemote(row: SessionRow, uid: string): Record<string, unknown> {
+  const durationSeconds = roundWhole(row.durationSeconds ?? row.durationMinutes * 60);
+  const durationMinutes = roundWhole(durationSeconds / 60);
   return {
     id: row.id,
     user_id: uid,
     date: row.date,
-    duration_minutes: Math.floor((row.durationSeconds ?? row.durationMinutes * 60) / 60),
-    duration_seconds: row.durationSeconds ?? Math.round(row.durationMinutes * 60),
+    duration_minutes: durationMinutes,
+    duration_seconds: durationSeconds,
     type: row.type,
     completed: row.completed,
     task_id: row.taskId ?? null,
@@ -140,14 +143,17 @@ async function applyRemote(remote: Record<string, unknown>): Promise<void> {
       await db.focusSessions.delete(id);
       return;
     }
+    const durationSeconds = roundWhole(
+      remote.duration_seconds == null
+        ? Number(remote.duration_minutes) * 60
+        : Number(remote.duration_seconds)
+    );
     await db.focusSessions.put({
       id,
       userId: String(remote.user_id),
       date: String(remote.date),
-      durationMinutes: Number(remote.duration_seconds ?? Number(remote.duration_minutes) * 60) / 60,
-      durationSeconds: remote.duration_seconds == null
-        ? Number(remote.duration_minutes) * 60
-        : Number(remote.duration_seconds),
+      durationMinutes: roundWhole(durationSeconds / 60),
+      durationSeconds,
       type: remote.type === 'break' ? 'break' : 'focus',
       completed: Boolean(remote.completed),
       taskId: remote.task_id ? String(remote.task_id) : undefined,

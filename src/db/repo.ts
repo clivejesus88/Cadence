@@ -5,6 +5,7 @@ import { FocusSession } from '../types/session';
 import { UserProfile, Preferences, defaultPreferences, defaultProfile } from '../types/user';
 import { sanitizeText, sanitizeEmail, sanitizeAvatarUrl, sanitizeBlockingRules } from '../utils/sanitize';
 import { celebrate } from '../utils/celebration';
+import { roundWhole } from '../utils/time';
 
 const seedIds = new Set<string>();
 
@@ -118,11 +119,12 @@ async function incrementCompletedPomodoros(taskId: string, delta: number): Promi
 
 export async function logSession(durationSeconds: number, taskId?: string): Promise<FocusSession> {
   const now = Date.now();
-  const roundedDurationSeconds = Math.max(0, Math.round(durationSeconds));
+  const roundedDurationSeconds = roundWhole(durationSeconds);
+  const roundedDurationMinutes = roundWhole(roundedDurationSeconds / 60);
   const row = {
     id: makeId('s'),
     date: format(new Date(), 'yyyy-MM-dd'),
-    durationMinutes: roundedDurationSeconds / 60,
+    durationMinutes: roundedDurationMinutes,
     durationSeconds: roundedDurationSeconds,
     type: 'focus' as const,
     completed: true,

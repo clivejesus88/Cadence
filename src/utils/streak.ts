@@ -1,5 +1,6 @@
 import { format, subDays } from 'date-fns';
 import { FocusSession } from '../types/session';
+import { roundWhole } from './time';
 
 export function calculateCurrentStreak(sessions: FocusSession[]): number {
   const daysWithFocus = new Set(
@@ -33,9 +34,10 @@ export function longestFocusStreak(sessions: FocusSession[]): number {
 
 export function todayFocusMinutes(sessions: FocusSession[]): number {
   const today = format(new Date(), 'yyyy-MM-dd');
-  return sessions.
+  const minutes = sessions.
   filter((s) => s.date === today && s.type === 'focus' && s.completed).
   reduce((sum, s) => sum + s.durationMinutes, 0);
+  return roundWhole(minutes);
 }
 
 export function weeklyFocusMinutes(sessions: FocusSession[]): {day: string;minutes: number;}[] {
@@ -46,7 +48,7 @@ export function weeklyFocusMinutes(sessions: FocusSession[]): {day: string;minut
     const minutes = sessions.
     filter((s) => s.date === iso && s.type === 'focus' && s.completed).
     reduce((sum, s) => sum + s.durationMinutes, 0);
-    result.push({ day: format(d, 'EEE'), minutes });
+    result.push({ day: format(d, 'EEE'), minutes: roundWhole(minutes) });
   }
   return result;
 }
@@ -60,7 +62,7 @@ export function rangeFocusMinutes(sessions: FocusSession[], days: number): {day:
     const minutes = sessions.
     filter((s) => s.date === iso && s.type === 'focus' && s.completed).
     reduce((sum, s) => sum + s.durationMinutes, 0);
-    result.push({ day: format(d, fmt), minutes });
+    result.push({ day: format(d, fmt), minutes: roundWhole(minutes) });
   }
   return result;
 }
@@ -74,7 +76,7 @@ export function monthlyFocusMinutes(sessions: FocusSession[], months = 6): {labe
     const minutes = sessions.
     filter((s) => s.date.startsWith(key) && s.type === 'focus' && s.completed).
     reduce((sum, s) => sum + s.durationMinutes, 0);
-    result.push({ label: format(d, 'MMM'), minutes });
+    result.push({ label: format(d, 'MMM'), minutes: roundWhole(minutes) });
   }
   return result;
 }

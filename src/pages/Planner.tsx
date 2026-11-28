@@ -123,7 +123,7 @@ export function Planner() {
           className="mt-4 h-1 overflow-hidden rounded-full bg-white/[0.08]">
           <div
             className="h-full rounded-full bg-ember-400 transition-[width]"
-            style={{ width: `${todayProgress * 100}%` }}
+            style={{ width: `${Math.round(todayProgress * 100)}%` }}
           />
         </div>
       </section>

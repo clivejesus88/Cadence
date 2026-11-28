@@ -431,7 +431,7 @@ export function Leaderboard() {
                         )}
                         <motion.span
                           initial={{ width: 0 }}
-                          animate={{ width: `${leagueProgress}%` }}
+                          animate={{ width: `${Math.round(leagueProgress)}%` }}
                           transition={{ duration: 0.9, ease: 'easeOut', delay: 0.2 }}
                           className="absolute inset-y-0 left-0 rounded-full bg-ember-400"
                         />

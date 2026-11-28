@@ -6,7 +6,7 @@ interface XpBarProps {
 }
 
 export function XpBar({ progress, className = '' }: XpBarProps) {
-  const pct = Math.max(0, Math.min(1, progress)) * 100;
+  const pct = Math.round(Math.max(0, Math.min(1, progress)) * 100);
   return (
     <div className={`h-1.5 w-full overflow-hidden rounded-full bg-white/10 ${className}`}>
       <motion.div
