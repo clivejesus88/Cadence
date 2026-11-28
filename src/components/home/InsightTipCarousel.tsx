@@ -106,23 +106,12 @@ export function InsightTipCarousel({ tips }: InsightTipCarouselProps) {
               </button>
             </div>
           </div>
-          <div className="overflow-hidden">
-            <div
-              className="flex transition-transform duration-500 ease-out motion-reduce:transition-none"
-              style={{
-                width: `${tips.length * 100}%`,
-                transform: `translateX(-${Math.round(activeIndex * (100 / tips.length))}%)`
-              }}>
-              {tips.map((tip, index) => (
-                <p
-                  key={tip}
-                  aria-hidden={index !== activeIndex}
-                  className="flex-shrink-0 pr-2 text-sm leading-relaxed text-neutral-200"
-                  style={{ flexBasis: `${Math.round(100 / tips.length)}%` }}>
-                  {tip}
-                </p>
-              ))}
-            </div>
+          <div className="min-h-[4.5rem] overflow-hidden sm:min-h-[3.75rem] lg:min-h-[2.5rem]" aria-live="polite">
+            <p
+              key={activeIndex}
+              className="text-sm leading-relaxed text-neutral-200">
+              {tips[activeIndex]}
+            </p>
           </div>
           <div className="mt-3 flex gap-1.5" aria-label="Choose a tip">
             {tips.map((tip, index) => (
