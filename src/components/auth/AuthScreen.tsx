@@ -14,13 +14,14 @@ import { sanitizeText, sanitizeEmail, isValidEmail } from '../../utils/sanitize'
 interface AuthScreenProps {
   onSuccess: () => void;
   onBack: () => void;
+  initialMode?: 'signin' | 'signup';
 }
 
 const HERO_IMAGE_URL = "/2db10ed4-907b-405f-a887-1dfb58489242.jpg";
 
-export function AuthScreen({ onSuccess, onBack }: AuthScreenProps) {
+export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthScreenProps) {
   const { signIn, signUp } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

@@ -21,6 +21,7 @@ const Leaderboard = lazy(() => import('./pages/Leaderboard').then((m) => ({ defa
 const BlockingRules = lazy(() => import('./pages/BlockingRules').then((m) => ({ default: m.BlockingRules })));
 const PrivacyPolicy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.PrivacyPolicy })));
 const TermsOfService = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TermsOfService })));
+const InstallPrompt = lazy(() => import('./components/pwa/InstallPrompt').then((m) => ({ default: m.InstallPrompt })));
 
 function PageLoader() {
   return (
@@ -124,6 +125,14 @@ export function App() {
                   }
                 />
                 <Route
+                  path="/signup"
+                  element={
+                    <Suspense fallback={<FullPageLoader />}>
+                      <OnboardingFlow />
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="/privacy"
                   element={
                     <Suspense fallback={<PageLoader />}>
@@ -206,6 +215,9 @@ export function App() {
                 </Route>
                 <Route path="*" element={<NotFoundRedirect />} />
               </SentryRoutes>
+              <Suspense fallback={null}>
+                <InstallPrompt />
+              </Suspense>
             </BrowserRouter>
             <Toaster
               position="top-center"

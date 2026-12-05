@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthScreen } from '../components/auth/AuthScreen';
@@ -47,8 +47,12 @@ const features = [
 ];
 
 export function OnboardingFlow() {
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [step, setStep] = useState(() => searchParams.get('paywall') ? 6 : 0); // 0 splash, 1-4 features, 5 auth, 6 optional paywall, 7 avatar selection
+  const [step, setStep] = useState(() => {
+    if (searchParams.get('paywall')) return 6;
+    return location.pathname === '/signup' ? 5 : 0;
+  }); // 0 splash, 1-4 features, 5 auth, 6 optional paywall, 7 avatar selection
   const [displayName, setDisplayName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [avatarSaving, setAvatarSaving] = useState(false);
@@ -100,13 +104,8 @@ export function OnboardingFlow() {
 
   if (step === 0) {
     return (
-      <div className="relative flex min-h-[100dvh] w-full flex-col justify-end overflow-hidden bg-ink-950">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 scale-105 bg-cover bg-center blur-2xl md:scale-110"
-          style={{ backgroundImage: `url("${HERO_IMAGE_URL}")` }}
-        />
-        <div className="absolute inset-0 bg-ink-950/45" />
+      <div className="relative flex min-h-[100dvh] w-full flex-col justify-end overflow-hidden bg-ink-950 md:flex-row md:justify-start">
+        <div className="absolute inset-0 md:relative md:inset-auto md:h-[100dvh] md:w-[54%] md:flex-shrink-0">
         <motion.img
           initial={{ scale: 1.02, opacity: 0.9 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -115,22 +114,28 @@ export function OnboardingFlow() {
           alt=""
           aria-hidden="true"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[center_45%] md:left-1/2 md:right-auto md:w-auto md:max-w-none md:-translate-x-1/2 md:object-contain"
+          className="absolute inset-0 h-full w-full object-cover object-[center_45%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/60 to-ink-950/15" />
-        <div className="relative z-10 mx-auto flex w-full max-w-md flex-col items-center px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-center sm:px-6">
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/35 to-ink-950/10 md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-ink-950/50" />
+        </div>
+        <div className="pointer-events-none absolute -right-32 top-1/4 hidden h-96 w-96 rounded-full bg-ember-500/10 blur-[120px] md:block" />
+        <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center justify-end px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-center sm:px-6 md:mx-0 md:max-w-none md:flex-1 md:items-start md:justify-center md:px-12 md:py-12 md:text-left lg:px-20">
+          <div className="w-full md:max-w-lg">
+          <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-ember-300/90 md:mb-7">
+            A calmer way to focus
+          </p>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5, ease: 'easeOut' }}
-            className="font-display italic text-4xl text-white tracking-tight sm:text-5xl">
+            className="font-display italic text-5xl tracking-tight text-white sm:text-6xl md:text-7xl">
             Cadence
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.5, ease: 'easeOut' }}
-            className="mt-2 text-sm text-neutral-300 sm:text-base">
+            className="mt-3 text-sm text-neutral-300 sm:text-base md:mt-4 md:text-lg">
             Your rhythm. Your focus.
           </motion.p>
           <motion.button
@@ -138,9 +143,13 @@ export function OnboardingFlow() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.5, ease: 'easeOut' }}
             onClick={next}
-            className="mt-8 w-full rounded-full bg-white py-4 text-[15px] font-semibold text-ink-950 transition-transform active:scale-[0.995] sm:mt-10">
+            className="mt-8 w-full rounded-full border border-white/80 bg-white py-4 text-[15px] font-semibold text-ink-950 shadow-[0_12px_36px_rgba(0,0,0,0.28)] transition-[transform,background-color,box-shadow] duration-150 ease-out hover:bg-neutral-100 active:scale-[0.98] sm:mt-10 md:max-w-sm">
             Get Started
           </motion.button>
+          <p className="mt-4 text-xs text-neutral-400/90 md:mt-5">
+            Small steps. Steadier focus.
+          </p>
+          </div>
         </div>
       </div>
     );
@@ -212,7 +221,8 @@ export function OnboardingFlow() {
     return (
       <AuthScreen
         onSuccess={() => setStep(7)}
-        onBack={() => setStep(4)}
+        onBack={() => location.pathname === '/signup' ? navigate('/', { replace: true }) : setStep(4)}
+        initialMode={location.pathname === '/signup' ? 'signup' : 'signin'}
       />
     );
   }
