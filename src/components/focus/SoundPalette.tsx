@@ -8,7 +8,7 @@ interface SoundPaletteProps {
   soundId: string;
   onChangeSound: (id: string) => void;
   onUpgrade?: (feature: FeatureKey) => void;
-  pro: boolean;
+  hasPremiumAccess: boolean;
   hideHeader?: boolean;
   hideSelected?: boolean;
 }
@@ -31,10 +31,10 @@ export function Equalizer({ active, className = '' }: {active: boolean;className
     </span>);
 }
 
-export function SoundPalette({ soundId, onChangeSound, onUpgrade, pro, hideHeader, hideSelected }: SoundPaletteProps) {
+export function SoundPalette({ soundId, onChangeSound, onUpgrade, hasPremiumAccess, hideHeader, hideSelected }: SoundPaletteProps) {
   const selected = ambientSounds.find((s) => s.id === soundId) ?? ambientSounds[0];
   const SelectedIcon = selected.icon;
-  const selectedLocked = selected.premium && !pro;
+  const selectedLocked = selected.premium && !hasPremiumAccess;
   const freeCount = ambientSounds.filter((s) => !s.premium).length;
 
   return (
@@ -43,7 +43,7 @@ export function SoundPalette({ soundId, onChangeSound, onUpgrade, pro, hideHeade
       <div className="mb-3 flex items-end justify-between">
         <p className="text-sm font-semibold text-white">Focus Sound</p>
         <span className="text-[11px] font-medium text-neutral-500">
-          {pro ? 'Pro library unlocked' : `${freeCount} free sounds`}
+          {hasPremiumAccess ? 'Full library unlocked' : `${freeCount} free sounds`}
         </span>
       </div>
       }
@@ -99,7 +99,7 @@ export function SoundPalette({ soundId, onChangeSound, onUpgrade, pro, hideHeade
               {sounds.map((s, i) => {
                 const Icon = s.icon;
                 const isSelected = s.id === soundId;
-                const locked = s.premium && !pro;
+                const locked = s.premium && !hasPremiumAccess;
                 return (
                   <motion.button
                     key={s.id}

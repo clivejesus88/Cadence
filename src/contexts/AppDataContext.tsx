@@ -35,10 +35,9 @@ interface AppDataContextValue {
 const AppDataContext = createContext<AppDataContextValue | undefined>(undefined);
 
 export function AppDataProvider({ children }: {children: ReactNode;}) {
-  const { user, isGuest } = useAuth();
+  const { user } = useAuth();
   const { preferences } = useSettings();
-  // Guests write rows with userId null — treat them like the local user.
-  const uid = isGuest ? null : user?.id ?? null;
+  const uid = user?.id ?? null;
 
   const tasks = useLiveQuery(
     () =>

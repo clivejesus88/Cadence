@@ -137,59 +137,72 @@ Deno.serve(async (req: Request) => {
   }
 
   const now = Date.now();
-  const applyPro = async () => {
-    if (!userId) return;
-    try {
-      await supabase
-        .from("profile")
-        .update({ plan: "pro", member_since: memberSinceLabel(now) })
-        .eq("user_id", userId);
-      await supabase
-        .from("subscriptions")
-        .upsert(
-          {
-            id: subscriptionId ?? `sub-${userId}-${now}`,
-            user_id: userId,
-            provider: "paypal",
-            status: "active",
-            paypal_subscription_id: subscriptionId ?? null,
-            updated_at: now,
-          },
-          { onConflict: "id" }
-        );
-    } catch (e) {
-      console.error("[paypal] applyPro error:", e);
+  const applyPro = async (): Promise<boolean> => {
+    if (!userId) return true;
+    const { error: subscriptionError } = await supabase
+      .from("subscriptions")
+      .upsert(
+        {
+          id: subscriptionId ?? `sub-${userId}-${now}`,
+          user_id: userId,
+          provider: "paypal",
+          status: "active",
+          paypal_subscription_id: subscriptionId ?? null,
+          updated_at: now,
+        },
+        { onConflict: "id" }
+      );
+    if (subscriptionError) {
+      console.error("[paypal] failed to update subscription:", subscriptionError);
+      return false;
     }
+
+    const { error: entitlementError } = await supabase.rpc("recompute_subscription_entitlement", {
+      p_user_id: userId,
+      p_member_since: memberSinceLabel(now),
+    });
+    if (entitlementError) {
+      console.error("[paypal] failed to recompute account entitlement:", entitlementError);
+      return false;
+    }
+    return true;
   };
 
-  const applyFree = async () => {
-    if (!userId) return;
-    try {
-      await supabase
-        .from("profile")
-        .update({ plan: "free", member_since: "" })
-        .eq("user_id", userId);
-      await supabase
-        .from("subscriptions")
-        .update({ status: "cancelled", cancelled_at: now, updated_at: now })
-        .eq("user_id", userId)
-        .eq("provider", "paypal");
-    } catch (e) {
-      console.error("[paypal] applyFree error:", e);
+  const applyFree = async (): Promise<boolean> => {
+    if (!userId) return true;
+    const { error: subscriptionError } = await supabase
+      .from("subscriptions")
+      .update({ status: "cancelled", cancelled_at: now, updated_at: now })
+      .eq("user_id", userId)
+      .eq("provider", "paypal");
+    if (subscriptionError) {
+      console.error("[paypal] failed to update subscription:", subscriptionError);
+      return false;
     }
+
+    const { error: entitlementError } = await supabase.rpc("recompute_subscription_entitlement", {
+      p_user_id: userId,
+    });
+    if (entitlementError) {
+      console.error("[paypal] failed to recompute account entitlement:", entitlementError);
+      return false;
+    }
+    return true;
   };
 
   switch (eventType) {
     case "BILLING.SUBSCRIPTION.ACTIVATED":
     case "BILLING.SUBSCRIPTION.RENEWED":
     case "PAYMENT.SALE.COMPLETED":
-      await applyPro();
-      return new Response("OK", { status: 200 });
+      return await applyPro()
+        ? new Response("OK", { status: 200 })
+        : new Response("Subscription update failed", { status: 500 });
     case "BILLING.SUBSCRIPTION.CANCELLED":
     case "BILLING.SUBSCRIPTION.EXPIRED":
     case "BILLING.SUBSCRIPTION.SUSPENDED":
-      await applyFree();
-      return new Response("OK", { status: 200 });
+      return await applyFree()
+        ? new Response("OK", { status: 200 })
+        : new Response("Subscription update failed", { status: 500 });
     default:
       return new Response("Ignored", { status: 200 });
   }

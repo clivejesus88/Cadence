@@ -20,7 +20,7 @@ import { formatFocusTime } from '../utils/time';
 
 export function Home() {
   const navigate = useNavigate();
-  const { user, isGuest, isConfigured } = useAuth();
+  const { user, isConfigured } = useAuth();
   const {
     currentStreak,
     todayMinutes,
@@ -37,7 +37,7 @@ export function Home() {
   const [leaderboardError, setLeaderboardError] = useState(false);
 
   const refreshLeaderboard = useCallback(async (showLoading = false) => {
-    if (!user || isGuest || !isConfigured) {
+    if (!user || !isConfigured) {
       setLeaderboardEntries([]);
       setLeaderboardLoading(false);
       return;
@@ -54,7 +54,7 @@ export function Home() {
     } finally {
       setLeaderboardLoading(false);
     }
-  }, [user, isGuest, isConfigured]);
+  }, [user, isConfigured]);
 
   useEffect(() => {
     void refreshLeaderboard(true);
@@ -229,7 +229,7 @@ export function Home() {
               <LoaderCircleIcon className="h-4 w-4 animate-spin" />
               Loading…
             </div>
-          ) : !user || isGuest || !isConfigured || leaderboardEntries.length === 0 ? (
+          ) : !user || !isConfigured || leaderboardEntries.length === 0 ? (
             <div className="py-6 text-center">
               <p className="text-sm text-neutral-400">
                 {leaderboardError

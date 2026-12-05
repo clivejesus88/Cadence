@@ -8,7 +8,7 @@ import { FocusShield } from '../components/focus/FocusShield';
 import { UpgradeSheet } from '../components/premium/UpgradeSheet';
 import { ambientSounds } from '../data/ambientSounds';
 import { startSound, stopSound } from '../utils/audio';
-import { isPro, FeatureKey } from '../utils/premium';
+import { hasPremiumAccess, FeatureKey } from '../utils/premium';
 import {
   notifySessionStarted,
   notifySessionPaused,
@@ -26,7 +26,7 @@ const MIN_LOGGABLE_SECONDS = 60; // ending almost instantly shouldn't count as a
 export function Focus() {
   const { logSession, activeTaskId, tasks } = useAppData();
   const { preferences, profile } = useSettings();
-  const pro = isPro(profile);
+  const premiumAccess = hasPremiumAccess(profile);
   const [phase, setPhase] = useState<Phase>('setup');
   const [sessionType, setSessionType] = useState<SessionKind>('focus');
   const [durationMinutes, setDurationMinutes] = useState(preferences.defaultDuration);
@@ -279,7 +279,7 @@ export function Focus() {
           onChangeSound={changeSound}
           onToggleSound={toggleSound}
           onUpgrade={setUpgrade}
-          pro={pro}
+          hasPremiumAccess={premiumAccess}
           blockingEnabled={blockingEnabled && sessionType === 'focus'}
           activeTask={activeTask} />
         <FocusShield

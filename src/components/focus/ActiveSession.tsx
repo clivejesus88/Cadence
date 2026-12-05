@@ -24,7 +24,7 @@ interface ActiveSessionProps {
   onChangeSound: (id: string) => void;
   onToggleSound: () => void;
   onUpgrade?: (feature: FeatureKey) => void;
-  pro: boolean;
+  hasPremiumAccess: boolean;
   blockingEnabled: boolean;
   activeTask?: Task;
 }
@@ -42,7 +42,7 @@ export function ActiveSession({
   onChangeSound,
   onToggleSound,
   onUpgrade,
-  pro,
+  hasPremiumAccess,
   blockingEnabled,
   activeTask
 }: ActiveSessionProps) {
@@ -183,7 +183,7 @@ export function ActiveSession({
             setShowSounds(false);
             onUpgrade?.(feature);
           }}
-          pro={pro}
+          hasPremiumAccess={hasPremiumAccess}
           hideHeader />
 
           <button

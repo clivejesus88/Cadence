@@ -48,16 +48,13 @@ const features = [
 
 export function OnboardingFlow() {
   const [searchParams] = useSearchParams();
-  const [step, setStep] = useState(() => {
-    if (searchParams.get('paywall')) return 6;
-    return 0;
-  }); // 0 splash, 1-4 features, 5 auth, 6 paywall, 7 avatar selection
+  const [step, setStep] = useState(() => searchParams.get('paywall') ? 6 : 0); // 0 splash, 1-4 features, 5 auth, 6 optional paywall, 7 avatar selection
   const [displayName, setDisplayName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
   const [avatarSaving, setAvatarSaving] = useState(false);
   const [avatarError, setAvatarError] = useState('');
   const navigate = useNavigate();
-  const { user, isConfigured, continueAsGuest } = useAuth();
+  const { user } = useAuth();
 
   useEffect(() => {
     if (user && !searchParams.get('paywall')) {
@@ -70,11 +67,12 @@ export function OnboardingFlow() {
     }
   }, [user, navigate, searchParams]);
 
-  // The avatar choice is required before entering the app for the first time.
   const enterApp = () => {
-    const userId = user?.id ?? 'guest';
-    if (hasChosenAvatar(userId)) {
-      if (!user) continueAsGuest();
+    if (!user) {
+      setStep(5);
+      return;
+    }
+    if (hasChosenAvatar(user.id)) {
       navigate('/app/home', { replace: true });
       return;
     }
@@ -83,15 +81,13 @@ export function OnboardingFlow() {
 
   const finishAvatarChoice = async () => {
     const name = sanitizeText(displayName, 60);
-    if (!selectedAvatar || !name || avatarSaving) return;
+    if (!user || !selectedAvatar || !name || avatarSaving) return;
     setAvatarSaving(true);
     setAvatarError('');
     try {
-      if (!user) continueAsGuest();
       await persistProfile({ name, avatarUrl: selectedAvatar });
       scheduleSync();
-      const userId = user?.id ?? 'guest';
-      markAvatarChosen(userId);
+      markAvatarChosen(user.id);
       navigate('/app/home', { replace: true });
     } catch (error) {
       console.error('[onboarding] failed to save avatar choice:', error);
@@ -100,7 +96,7 @@ export function OnboardingFlow() {
       setAvatarSaving(false);
     }
   };
-  const next = () => setStep((s) => Math.min(s + 1, 6));
+  const next = () => setStep((s) => Math.min(s + 1, 5));
 
   if (step === 0) {
     return (
@@ -172,7 +168,7 @@ export function OnboardingFlow() {
         </div>
         <div className="mx-auto flex w-full max-w-md items-center justify-end md:max-w-5xl">
           <button
-            onClick={() => setStep(isConfigured ? 5 : 6)}
+            onClick={() => setStep(5)}
             className="hit-slop px-3 py-1 text-sm text-neutral-500 transition-colors hover:text-neutral-300 active:text-white">
             Skip
           </button>
@@ -213,16 +209,19 @@ export function OnboardingFlow() {
   }
 
   if (step === 5) {
-    if (!isConfigured) {
-      return <Paywall onStart={enterApp} onClose={enterApp} />;
-    }
     return (
       <AuthScreen
-        onSuccess={() => setStep(6)}
+        onSuccess={() => setStep(7)}
         onBack={() => setStep(4)}
-        onGuest={enterApp}
       />
     );
+  }
+
+  if (step === 6) {
+    if (!user) {
+      return <AuthScreen onSuccess={() => setStep(6)} onBack={() => setStep(0)} />;
+    }
+    return <Paywall onStart={enterApp} onClose={enterApp} />;
   }
 
   if (step === 7) {
@@ -286,5 +285,5 @@ export function OnboardingFlow() {
     );
   }
 
-  return <Paywall onStart={enterApp} onClose={enterApp} />;
+  return <AuthScreen onSuccess={() => setStep(7)} onBack={() => setStep(4)} />;
 }

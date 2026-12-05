@@ -6,7 +6,7 @@ import { ambientSounds } from '../../data/ambientSounds';
 import { useSettings } from '../../contexts/SettingsContext';
 import { Task } from '../../types/task';
 import { formatCountdown } from '../../utils/time';
-import { isPro, FeatureKey } from '../../utils/premium';
+import { hasPremiumAccess, FeatureKey } from '../../utils/premium';
 import { DurationDial } from './DurationDial';
 import { Equalizer, SoundPalette } from './SoundPalette';
 
@@ -40,11 +40,11 @@ export function SessionSetup({
   onUpgrade
 }: SessionSetupProps) {
   const { profile } = useSettings();
-  const pro = isPro(profile);
+  const premiumAccess = hasPremiumAccess(profile);
   const [soundOpen, setSoundOpen] = useState(false);
   const selectedSound = ambientSounds.find((s) => s.id === soundId) ?? ambientSounds[0];
   const SelectedSoundIcon = selectedSound.icon;
-  const selectedSoundLocked = selectedSound.premium && !pro;
+  const selectedSoundLocked = selectedSound.premium && !premiumAccess;
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-4 lg:px-8 lg:pt-10">
       <h1 className="page-title text-white">Focus Session</h1>
@@ -120,11 +120,6 @@ export function SessionSetup({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="truncate text-sm font-semibold text-white">{selectedSound.name}</p>
-              {selectedSound.premium &&
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-ember-300">
-                  Pro
-                </span>
-              }
             </div>
             <p className="mt-0.5 truncate text-xs text-neutral-400">Focus Sound</p>
           </div>
@@ -146,7 +141,7 @@ export function SessionSetup({
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="overflow-hidden">
             
-              <SoundPalette soundId={soundId} onChangeSound={onChangeSound} onUpgrade={onUpgrade} pro={pro} hideHeader />
+              <SoundPalette soundId={soundId} onChangeSound={onChangeSound} onUpgrade={onUpgrade} hasPremiumAccess={premiumAccess} hideHeader />
             </motion.div>
           }
         </AnimatePresence>

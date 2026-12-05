@@ -36,7 +36,7 @@ function describeError(error: unknown): string {
 
 export function Leaderboard() {
   const navigate = useNavigate();
-  const { user, isGuest, isConfigured } = useAuth();
+  const { user, isConfigured } = useAuth();
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [alias, setAlias] = useState('');
   const [optedIn, setOptedIn] = useState(false);
@@ -49,7 +49,7 @@ export function Leaderboard() {
   const celebratedPromotionWeeks = useRef(new Set<string>());
 
   const refreshLeaderboard = useCallback(async (showLoading = false) => {
-    if (!user || isGuest || !isConfigured) {
+    if (!user || !isConfigured) {
       setLoading(false);
       return;
     }
@@ -76,7 +76,7 @@ export function Leaderboard() {
       refreshing.current = false;
       if (showLoading) setLoading(false);
     }
-  }, [user, isGuest, isConfigured]);
+  }, [user, isConfigured]);
 
   useEffect(() => {
     const handleOnline = () => {
@@ -93,7 +93,7 @@ export function Leaderboard() {
   }, [refreshLeaderboard]);
 
   useEffect(() => {
-    if (!user || isGuest || !isConfigured) {
+    if (!user || !isConfigured) {
       setLoading(false);
       return;
     }
@@ -114,7 +114,7 @@ export function Leaderboard() {
       window.removeEventListener('cadence:sync-complete', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [user, isGuest, isConfigured, refreshLeaderboard]);
+  }, [user, isConfigured, refreshLeaderboard]);
 
   const handleSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -232,17 +232,7 @@ export function Leaderboard() {
         </div>
       </section>
 
-      {isGuest ? (
-        <section className="mt-5 rounded-[28px] border border-white/[0.08] bg-[linear-gradient(180deg,rgba(22,27,31,0.92),rgba(13,15,18,0.96))] p-5 text-center shadow-[0_18px_42px_-28px_rgba(0,0,0,0.95)]">
-          <p className="text-sm font-semibold text-white">Sign in to see the global board</p>
-          <p className="mt-1 text-xs text-neutral-400">Your focus sessions stay on this device until you choose to sync an account.</p>
-          <button
-            onClick={() => navigate('/sign-in')}
-            className="mt-4 rounded-full bg-ember-500 px-5 py-2.5 text-sm font-semibold text-ink-950 active:scale-[0.98]">
-            Sign in
-          </button>
-        </section>
-      ) : !isConfigured ? (
+      {!isConfigured ? (
         <section className="mt-5 rounded-[28px] border border-white/[0.08] bg-[linear-gradient(180deg,rgba(22,27,31,0.92),rgba(13,15,18,0.96))] p-5 text-center text-sm text-neutral-400">
           The global leaderboard is unavailable because cloud accounts are not configured.
         </section>

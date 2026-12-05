@@ -19,7 +19,7 @@ const rangeOptions = [
 
 export function Insights() {
   const { weeklyData, currentStreak, totalSessionsCompleted, sessions, tasks } = useAppData();
-  const { user, isGuest, isConfigured } = useAuth();
+  const { user, isConfigured } = useAuth();
   const [rangeDays, setRangeDays] = useState(7);
   const [leaderboardEntries, setLeaderboardEntries] = useState<LeaderboardEntry[]>([]);
   const [leaderboardAlias, setLeaderboardAlias] = useState('');
@@ -30,7 +30,7 @@ export function Insights() {
   const [leaderboardSaved, setLeaderboardSaved] = useState(false);
 
   useEffect(() => {
-    if (!user || isGuest || !isConfigured) {
+    if (!user || !isConfigured) {
       setLeaderboardEntries([]);
       setLeaderboardAlias('');
       setLeaderboardOptedIn(false);
@@ -59,7 +59,7 @@ export function Insights() {
     return () => {
       active = false;
     };
-  }, [user, isGuest, isConfigured]);
+  }, [user, isConfigured]);
 
   const handleLeaderboardSave = async () => {
     if (!user) return;
@@ -268,7 +268,7 @@ export function Insights() {
       <section className="mt-6 lg:mt-0 lg:col-span-2">
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-white font-semibold text-sm">Leaderboard</p>
-          {!isGuest && isConfigured && (
+          {user && isConfigured && (
             <button
               type="button"
               onClick={() => setLeaderboardEntries((prev) => prev.slice(0, 5))}
@@ -278,7 +278,7 @@ export function Insights() {
           )}
         </div>
 
-        {!isGuest && isConfigured ? (
+        {user && isConfigured ? (
           <div className="glass rounded-2xl p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <label className="flex-1">
@@ -347,7 +347,7 @@ export function Insights() {
           </div>
         ) : (
           <div className="glass rounded-2xl p-4 text-sm text-neutral-400">
-            {isGuest ? 'Sign in to join the global ranking.' : 'Leaderboard data is unavailable until cloud sync is configured.'}
+            {user ? 'Leaderboard data is unavailable until cloud sync is configured.' : 'Sign in to join the global ranking.'}
           </div>
         )}
       </section>

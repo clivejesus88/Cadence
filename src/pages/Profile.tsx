@@ -20,7 +20,7 @@ const breakOptions = [5, 10, 15];
 const goalOptions = [30, 60, 90, 120];
 export function Profile() {
   const navigate = useNavigate();
-  const { signOut, isGuest, user } = useAuth();
+  const { signOut, user } = useAuth();
   const {
     currentStreak,
     totalSessionsCompleted,
@@ -40,7 +40,7 @@ export function Profile() {
   const reminderKeys = ['sessionReminders', 'taskReminders', 'dailySummary'] as const;
   const handleReminderToggle = async (key: typeof reminderKeys[number], value: boolean) => {
     updatePreference(key, value);
-    if (!value || isGuest || !user) return;
+    if (!value || !user) return;
     if (!pushSupported()) {
       notifyError('Push notifications unavailable', 'This browser does not support out-of-app push notifications. In-app reminders remain available.');
       return;
@@ -100,7 +100,7 @@ export function Profile() {
           <div className="min-w-0 flex-1">
             <p className="truncate font-script text-[2.25rem] leading-none text-white">{profile.name || 'Your name'}</p>
             <p className="mt-1 truncate text-xs text-neutral-500">
-              {profile.school || profile.email || (isGuest ? 'Guest account' : 'Cadence member')}
+              {profile.school || profile.email || 'Cadence member'}
               {profile.plan === 'pro' ? ' · Pro' : ''}
             </p>
           </div>
@@ -244,7 +244,7 @@ export function Profile() {
           <SettingRow icon={ListChecksIcon} title="Task reminders" description="At 4 PM local time for overdue or due-today tasks." control={<ToggleSwitch label="Task reminders" checked={preferences.taskReminders} onChange={(v) => handleReminderToggle('taskReminders', v)} />} />
           <SettingRow icon={MailIcon} title="Daily summary" description="At 6 PM local time when you have focus sessions today." control={<ToggleSwitch label="Daily summary" checked={preferences.dailySummary} onChange={(v) => handleReminderToggle('dailySummary', v)} />} />
         </div>
-        {!isGuest && pushSupported() && !allRemindersOff && (
+        {pushSupported() && !allRemindersOff && (
           <button
             onClick={() => void handleEnableDeviceNotifications()}
             className="mt-2.5 w-full rounded-2xl border border-ember-500/30 bg-ember-500/10 px-4 py-3 text-left text-xs text-ember-200 transition-all active:scale-[0.99]">
@@ -267,7 +267,7 @@ export function Profile() {
         </div>
         <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
           <SettingRow icon={ShieldCheckIcon} title="Stay off distractions" description="Nudge me if I switch away during a session." control={<ToggleSwitch label="Stay off distractions" checked={preferences.blockDuringFocus} onChange={(v) => updatePreference('blockDuringFocus', v)} />} />
-          <SettingRow icon={CalendarClockIcon} title="Distraction plan" description={profile.plan === 'pro' ? 'Plan by schedule, per-app, per-website' : 'Plan what to avoid during focus'} onClick={() => navigate('/app/blocking')} />
+          <SettingRow icon={CalendarClockIcon} title="Distraction plan" description="Plan by schedule, app, or website" onClick={() => navigate('/app/blocking')} />
           <SettingRow icon={LockIcon} title="Strict mode" description="Sessions can't be ended early." control={<ToggleSwitch label="Strict mode" checked={preferences.strictMode} onChange={(v) => updatePreference('strictMode', v)} />} />
         </div>
       </section>
@@ -279,9 +279,9 @@ export function Profile() {
         </div>
         <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
           <SettingRow icon={UserRoundIcon} title="Edit profile" description="Update your name, school, email and photo." onClick={() => setEditing(true)} />
-          <SettingRow icon={CreditCardIcon} title="Manage subscription" description={profile.plan === 'pro' ? `Cadence Pro · member since ${profile.memberSince}` : 'Unlock Cadence Pro for soundscapes and distraction planning'} onClick={() => navigate('/?paywall=1')} />
+          <SettingRow icon={CreditCardIcon} title="Manage subscription" description={profile.plan === 'pro' ? `Cadence Pro · member since ${profile.memberSince}` : 'View optional Cadence Pro plans'} onClick={() => navigate('/?paywall=1')} />
           <SettingRow icon={BoxIcon} title="Help & support" onClick={notifySupport} />
-          <SettingRow icon={LogOutIcon} title={isGuest ? 'Leave guest mode' : 'Sign out'} onClick={handleSignOut} danger />
+          <SettingRow icon={LogOutIcon} title="Sign out" onClick={handleSignOut} danger />
         </div>
       </section>
 

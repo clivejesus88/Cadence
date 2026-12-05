@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { Outlet, useLocation } from 'react-router-dom';
 import { BottomNav, DesktopNav } from './BottomNav';
-import { useAuth } from '../../contexts/AuthContext';
-import { SessionToast } from '../notifications/SessionToast';
 import { ConfettiCelebration } from '../ui/ConfettiCelebration';
-import { LogInIcon } from 'lucide-react';
 import { useGamificationCelebration } from '../../utils/useGamificationCelebration';
-
-const LOGIN_PROMPT_KEY = 'cadence:last-login-prompt';
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function AppLayout() {
   const [navVisible, setNavVisible] = useState(true);
@@ -17,8 +10,6 @@ export function AppLayout() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<number | null>(null);
   const location = useLocation();
-  const navigate = useNavigate();
-  const { isGuest } = useAuth();
   useGamificationCelebration();
 
   useEffect(() => {
@@ -32,40 +23,6 @@ export function AppLayout() {
       if (settleTimer.current !== null) window.clearTimeout(settleTimer.current);
     };
   }, []);
-
-  // Guests get a gentle sign-in nudge at most once every 24 hours.
-  useEffect(() => {
-    if (!isGuest) return;
-    let last = 0;
-    try {
-      last = Number(localStorage.getItem(LOGIN_PROMPT_KEY) ?? '0');
-    } catch {
-      // storage unavailable — prompting each visit is too aggressive, skip
-      return;
-    }
-    if (Date.now() - last < DAY_MS) return;
-    try {
-      localStorage.setItem(LOGIN_PROMPT_KEY, String(Date.now()));
-    } catch {
-      // ignore
-    }
-    const timer = window.setTimeout(() => {
-      toast.custom(
-        (id) => (
-          <SessionToast
-            id={id}
-            icon={LogInIcon}
-            title="You're browsing as a guest"
-            description="Sign in to sync your focus data across devices."
-            tone="info"
-            action={{ label: 'Sign in', onClick: () => navigate('/sign-in') }}
-          />
-        ),
-        { duration: 9000 }
-      );
-    }, 1200);
-    return () => window.clearTimeout(timer);
-  }, [isGuest, navigate]);
 
   // Hide the bar while scrolling down; the instant scrolling stops, bring it
   // back at the bottom of the viewport. Never leave the user without the bar.

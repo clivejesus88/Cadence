@@ -4,7 +4,7 @@ import { CheckIcon, CalendarClockIcon, ChevronLeftIcon, GlobeIcon, LockIcon, Plu
 import { useSettings } from '../contexts/SettingsContext';
 import { blockedApps } from '../data/blockedApps';
 import { BlockingRule, BlockingRuleKind } from '../types/blocklist';
-import { isPro, FeatureKey } from '../utils/premium';
+import { hasPremiumAccess, FeatureKey } from '../utils/premium';
 import { sanitizeDomains } from '../utils/sanitize';
 import { ToggleSwitch } from '../components/profile/ToggleSwitch';
 import { UpgradeSheet } from '../components/premium/UpgradeSheet';
@@ -45,7 +45,7 @@ function ruleSummary(rule: BlockingRule): string {
 export function BlockingRules() {
   const navigate = useNavigate();
   const { profile, preferences, updatePreference } = useSettings();
-  const pro = isPro(profile);
+  const premiumAccess = hasPremiumAccess(profile);
   const rules = preferences.blockingRules;
   const [editing, setEditing] = useState<BlockingRule | null>(null);
   const [upgrade, setUpgrade] = useState<FeatureKey | null>(null);
@@ -69,7 +69,7 @@ export function BlockingRules() {
         <h1 className="page-title text-white">Distraction plan</h1>
       </header>
 
-      {pro ?
+      {premiumAccess ?
       <>
         <p className="mt-2 text-sm text-neutral-400">
           Cadence can't close other apps for you — but it can remind you what you chose to avoid, by app, schedule, or website.
@@ -131,12 +131,12 @@ export function BlockingRules() {
             </div>
             <div>
               <p className="text-sm font-semibold text-white">Advanced distraction plan</p>
-              <p className="mt-0.5 text-xs text-neutral-400">Plan by schedule, per app, or per website with Pro.</p>
+              <p className="mt-0.5 text-xs text-neutral-400">Plan by schedule, per app, or per website.</p>
               <button
                 onClick={() => setUpgrade('blockingRules')}
                 className="hit-slop mt-3 inline-flex items-center gap-1.5 rounded-full bg-ember-500/15 px-3.5 py-2 text-xs font-semibold text-ember-400 transition-colors hover:bg-ember-500/25 active:bg-ember-500/30">
                 <CrownIcon className="h-3.5 w-3.5" />
-                Unlock distraction plan
+                View distraction plan
               </button>
             </div>
           </div>

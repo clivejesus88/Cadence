@@ -108,8 +108,8 @@ export function TermsOfService() {
 
       <H>Accounts</H>
       <p>
-        You may use Cadence as a guest (data stays on your device) or create an account
-        to sync. Keep your credentials secure and let us know about any unauthorised use.
+        You must create an account to use Cadence. Keep your credentials secure and let
+        us know about any unauthorised use.
       </p>
 
       <H>Subscriptions & billing</H>

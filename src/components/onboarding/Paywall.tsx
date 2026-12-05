@@ -19,7 +19,7 @@ const benefits = [
   { icon: TimerIcon, title: 'Unlimited custom sessions', desc: 'Create any timer length for any subject.', bg: '#0ea5e9' },
   { icon: ShieldCheckIcon, title: 'Advanced distraction plan', desc: 'Plan what to avoid by schedule, app, or website.', bg: '#059669' },
   { icon: LineChartIcon, title: 'Deeper insights', desc: 'See patterns across months, not just weeks.', bg: '#8b5cf6' },
-  { icon: PaletteIcon, title: 'Premium focus sounds', desc: 'Unlock the full library of ambient sounds for deep focus.', bg: '#f59e0b' }
+  { icon: PaletteIcon, title: 'Premium focus sounds', desc: 'The full library of ambient sounds for deep focus.', bg: '#f59e0b' }
 ];
 
 export function Paywall({ onStart, onClose }: PaywallProps) {
@@ -31,11 +31,11 @@ export function Paywall({ onStart, onClose }: PaywallProps) {
   const [offering, setOffering] = useState<Offering | null>(null);
   const [offeringError, setOfferingError] = useState<string | null>(null);
 
-  const displayName = user ? profile.name || user.email?.split('@')[0] || 'Student' : 'Guest';
+  const displayName = user ? profile.name || user.email?.split('@')[0] || 'Student' : 'Student';
   const nameParts = displayName.trim().split(/\s+/);
   const signature = nameParts.length > 1 ? `${nameParts[0]} ${nameParts[nameParts.length - 1].charAt(0)}.` : displayName;
   useEffect(() => {
-    if (!isRevenueCatConfigured() || !user || user.id === 'guest') return;
+    if (!isRevenueCatConfigured() || !user) return;
     let active = true;
     setPlansLoading(true);
     setOfferingError(null);
@@ -71,7 +71,7 @@ export function Paywall({ onStart, onClose }: PaywallProps) {
   }, []);
 
   useEffect(() => {
-    if (isPro || !user || user.id === 'guest' || new URLSearchParams(window.location.search).get('paywall') !== '1') return;
+    if (isPro || !user || new URLSearchParams(window.location.search).get('paywall') !== '1') return;
     let attempts = 0;
     const timer = window.setInterval(() => {
       if (attempts >= 12) {
@@ -91,7 +91,7 @@ export function Paywall({ onStart, onClose }: PaywallProps) {
       notifyError('Checkout isn’t available yet', 'Set VITE_REVENUECAT_WEB_API_KEY to enable RevenueCat checkout.');
       return;
     }
-    if (!user || user.id === 'guest') {
+    if (!user) {
       notifyError('Sign in to subscribe', 'Create an account or sign in before purchasing so your subscription stays linked to your data.');
       return;
     }
@@ -153,7 +153,7 @@ export function Paywall({ onStart, onClose }: PaywallProps) {
           </div>
 
           <p className="mt-6 text-center font-display text-[28px] leading-tight tracking-tight text-white sm:text-4xl">Cadence <span className="italic text-ember-400">Pro</span></p>
-          <p className="mx-auto mt-2 max-w-[260px] text-center text-sm leading-6 text-neutral-400">Launch special is on!<br />Unlock your best study habits now!</p>
+          <p className="mx-auto mt-2 max-w-[280px] text-center text-sm leading-6 text-neutral-400">Every Cadence feature is free during launch. A Pro subscription is optional and does not limit app access.</p>
 
           {!isPro && (
             <div className="glass-strong mt-7 rounded-2xl px-4 py-4 text-center">
@@ -167,12 +167,12 @@ export function Paywall({ onStart, onClose }: PaywallProps) {
             <div className="glass-strong mt-7 rounded-2xl px-4 py-5 text-center">
               <ShieldCheckIcon className="mx-auto h-8 w-8 text-ember-400" />
               <p className="mt-2 text-base font-bold text-white">You're on Cadence Pro</p>
-              <p className="mx-auto mt-1 max-w-[280px] text-xs leading-5 text-neutral-400">Thanks for being a member — the full sound library and advanced distraction plan are unlocked.</p>
+              <p className="mx-auto mt-1 max-w-[280px] text-xs leading-5 text-neutral-400">Thanks for being a member. Every Cadence feature is available to all accounts during launch.</p>
             </div>
           )}
 
           <section className="mt-8">
-            <p className="text-lg font-bold text-white">PRO Benefits</p>
+            <p className="text-lg font-bold text-white">Included with Cadence</p>
             <div className="mt-4 space-y-5 md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-5 md:space-y-0">
               {benefits.map(({ icon: Icon, title, desc, bg }) => (
                 <div key={title} className="flex items-start gap-3">
@@ -188,7 +188,7 @@ export function Paywall({ onStart, onClose }: PaywallProps) {
       <div className="relative z-20 shrink-0 border-t border-white/5 bg-ink-950/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:px-6">
         <div className="mx-auto w-full max-w-md md:max-w-xl lg:max-w-2xl">
           <button onClick={isPro ? onClose : handleStart} disabled={loading || (!isPro && plansLoading)} className="w-full rounded-full bg-gradient-to-r from-ember-500 via-ember-600 to-orange-600 py-4 text-[15px] font-bold text-white transition-transform active:scale-[0.995] disabled:opacity-60">
-            {isPro ? 'Back to Cadence' : plansLoading ? 'Loading plans…' : loading ? 'Opening plans…' : 'View subscription plans'}
+            {isPro ? 'Back to Cadence' : plansLoading ? 'Loading plans…' : loading ? 'Opening plans…' : 'View optional subscription plans'}
           </button>
           {!isPro && <button onClick={onClose} className="hit-slop mt-2 w-full py-1.5 text-center text-sm text-neutral-400 transition-colors hover:text-neutral-300 active:text-white">Not now</button>}
           {!isPro && <p className="mt-1 text-center text-[11px] leading-4 text-neutral-500">Renews automatically until cancelled. By subscribing you agree to our <a href="/terms" className="underline decoration-neutral-600 underline-offset-2 hover:text-neutral-300">Terms</a> and <a href="/privacy" className="underline decoration-neutral-600 underline-offset-2 hover:text-neutral-300">Privacy Policy</a>.</p>}

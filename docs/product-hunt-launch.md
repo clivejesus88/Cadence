@@ -25,8 +25,8 @@
 | **Category** | Productivity / Education / Student tools |
 | **Format** | Installable web app (PWA) — mobile-first |
 | **Core promise** | A calm, offline-first focus timer that helps students plan, focus, and actually finish |
-| **Pricing** | Free core · Pro $6.99/mo or $47.99/yr (≈$4/mo, save 40%) |
-| **Account** | Optional — guest mode works with zero signup |
+| **Pricing** | Free during launch · optional Pro $6.99/mo or $47.99/yr (≈$4/mo, save 40%) |
+| **Account** | Required — sign in or create an account before using the app |
 | **Website** | `https://[your-vercel-url]` |
 | **Launch date** | `[Tuesday, <date>]` — 12:01 AM PT |
 | **Maker** | `[Your name]`, `[@yourhandle]` |
@@ -125,23 +125,22 @@ It's built for the student who studies on a bus, in a library with bad Wi-Fi, an
 | Competitor type | Their weakness | Cadence's answer |
 | --- | --- | --- |
 | Plain Pomodoro timers | No planning, no memory | Tasks + resume + insights |
-| Notion/planner suites | Heavy, login-first, overwhelming | Calm, installable, guest-first |
+| Notion/planner suites | Heavy, login-first, overwhelming | Calm, installable, focused |
 | Gamified habit apps | Streak guilt, noisy | Gentle progress, no shaming |
 | Focus apps with app-blocking | Platform-locked, often paid upfront | Free core, cross-platform PWA |
 
 **Differentiators to emphasize on launch day:**
-1. **Offline-first and guest-first.** The timer works on a plane.
+1. **Offline-first after sign-in.** The timer works on a plane.
 2. **Real push reminders** at local times, not in-app nags.
 3. **A distraction plan + focus shield** that respects when you're not actually distracted (screen off = no nag).
-4. **Free, genuinely useful classical soundscapes** during launch.
+4. **Full access during launch.** All focus sounds and distraction-planning tools are available to every account.
 
 ---
 
 ## 9. Pricing
 
-- **Free:** tasks, planner, focus timer, breaks, core soundscapes, streaks, insights, guest mode, reminders.
-- **Cadence Pro:** $6.99/month or **$47.99/year (≈$4/month — save 40%)**.
-  - Unlocks the full sound library, advanced distraction planning, and deeper insights.
+- **Free during launch:** tasks, planner, focus timer, breaks, the full sound library, distraction planning, insights, streaks, and reminders.
+- **Optional Cadence Pro:** $6.99/month or **$47.99/year (≈$4/month — save 40%)**. All app features remain available without a subscription during launch.
 - **Launch offer:** Pro yearly at the 40%-off launch price for the first cohort.
 
 State plainly in the first comment: *"The core app is free forever. Pro is optional and funds the servers and the next round of features."*
@@ -258,7 +257,7 @@ Choose 3:
 **Email**
 
 > **Subject:** Cadence is live on Product Hunt
-> Hi `[name]` — Cadence is live today. It's a calm, offline-first focus timer for students. No account needed to start, real push reminders, and free classical soundscapes at launch. If you have two minutes, I'd love your honest take: `[link]`
+> Hi `[name]` — Cadence is live today. It's a calm, offline-first focus timer for students. Sign-in is required, and all focus sounds and distraction-planning tools are free during launch. If you have two minutes, I'd love your honest take: `[link]`
 
 ---
 
@@ -266,7 +265,7 @@ Choose 3:
 
 **"How is this different from Pomofocus / Forest / Notion?"**
 
-> Cadence is offline-first and guest-first: it works before you sign up and without a connection. It adds planning, resume, insights, and real push reminders without turning studying into a game or a dashboard.
+> Cadence requires an account, then works offline for focus sessions and personal planning. It adds planning, resume, insights, and real push reminders without turning studying into a game or a dashboard.
 
 **"Does it block apps?"**
 
@@ -274,7 +273,7 @@ Choose 3:
 
 **"Is it really free?"**
 
-> The core app is free forever: tasks, timer, breaks, core sounds, streaks, insights, guest mode, reminders. Pro is optional and funds the infrastructure.
+> All Cadence features are free during launch, including the full sound library and distraction planning. An optional Pro subscription is available, but no app feature is gated by it during launch.
 
 **"Why does iOS push need an install?"**
 

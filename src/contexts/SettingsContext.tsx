@@ -18,10 +18,8 @@ interface SettingsContextValue {
 const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
 
 export function SettingsProvider({ children }: {children: ReactNode;}) {
-  const { user, isGuest } = useAuth();
-  // Guest data lives under the local 'local' key so it syncs nowhere and is
-  // migrated by adoptLocalData when the guest signs in for real.
-  const uid = isGuest ? 'local' : user?.id ?? null;
+  const { user } = useAuth();
+  const uid = user?.id ?? null;
 
   const profile = useLiveQuery(
     async () => {
@@ -30,7 +28,7 @@ export function SettingsProvider({ children }: {children: ReactNode;}) {
       const base = row && !row.deleted ? row.value : defaultProfile;
       return base;
     },
-    [uid, isGuest],
+    [uid],
     defaultProfile
   );
 

@@ -2,6 +2,7 @@ import "npm:@sentry/deno/import";
 import * as Sentry from "npm:@sentry/deno";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { isAllowedPushEndpoint } from "./push-endpoint.ts";
 
 Sentry.init({ dsn: Deno.env.get("SENTRY_DSN") ?? "" });
 
@@ -71,9 +72,17 @@ function localDateKey(timezone: string): string {
 async function sendTo(subs: SubRow[], payload: { title: string; body: string; url?: string; tag?: string }) {
   let sent = 0;
   let failed = 0;
-  const staleIds: string[] = [];
+  let rejected = 0;
+  const subscriptionIdsToRemove: string[] = [];
   await Promise.all(
     subs.map(async (sub) => {
+      if (!isAllowedPushEndpoint(sub.endpoint)) {
+        rejected += 1;
+        failed += 1;
+        subscriptionIdsToRemove.push(sub.id);
+        return;
+      }
+
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -87,7 +96,7 @@ async function sendTo(subs: SubRow[], payload: { title: string; body: string; ur
         sent += 1;
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
-        if (status === 404 || status === 410) staleIds.push(sub.id);
+        if (status === 404 || status === 410) subscriptionIdsToRemove.push(sub.id);
         else {
           failed += 1;
           console.error("[dispatch-reminders] delivery failed:", e);
@@ -95,10 +104,13 @@ async function sendTo(subs: SubRow[], payload: { title: string; body: string; ur
       }
     })
   );
-  if (staleIds.length > 0) {
-    const { error } = await supabase.from("push_subscriptions").delete().in("id", staleIds);
+  if (rejected > 0) {
+    console.error(`[dispatch-reminders] rejected ${rejected} untrusted push endpoint(s)`);
+  }
+  if (subscriptionIdsToRemove.length > 0) {
+    const { error } = await supabase.from("push_subscriptions").delete().in("id", subscriptionIdsToRemove);
     if (error) {
-      console.error("[dispatch-reminders] failed to prune expired subscriptions:", error);
+      console.error("[dispatch-reminders] failed to prune unusable subscriptions:", error);
     }
   }
   return { sent, failed };

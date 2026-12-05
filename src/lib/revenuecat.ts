@@ -10,7 +10,7 @@ export async function getRevenueCatPurchases(appUserId: string): Promise<Purchas
   if (!apiKey) {
     throw new Error('RevenueCat checkout is not configured. Set VITE_REVENUECAT_WEB_API_KEY.');
   }
-  if (!appUserId || appUserId === 'guest') {
+  if (!appUserId) {
     throw new Error('Sign in to an account before starting a subscription.');
   }
 
