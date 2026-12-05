@@ -51,6 +51,17 @@ supabase db push          # applies 0001..00X
 
 Or paste each file into the Supabase SQL editor in order.
 
+### Authentication email
+
+The branded signup confirmation and password recovery templates are in
+`supabase/templates/confirmation.html` and `supabase/templates/recovery.html`.
+In Supabase Dashboard, open **Authentication → Email Templates**, paste each file's
+HTML into **Confirm signup** and **Reset password**, and use the subjects
+**Confirm your Cadence account** and **Reset your Cadence password**, respectively.
+Keep the `{{ .ConfirmationURL }}` placeholders intact. Set the Auth Site URL and
+allowed redirect URLs to the deployed Cadence domain (for example,
+`https://app.cadencefocus.app`) so email links return users to the app.
+
 | Migration | Purpose |
 | --- | --- |
 | `0001_init` | tasks / focus_sessions / preferences / profile + RLS |
