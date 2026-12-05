@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeftIcon } from 'lucide-react';
 
-const EFFECTIVE_DATE = 'October 22, 2026';
-const CONTACT_EMAIL = 'support@cadence.app';
+const EFFECTIVE_DATE = 'December 6, 2026';
+const CONTACT_EMAIL = 'support@cadencefocus.app';
 
 function LegalShell({ title, children }: { title: string; children: ReactNode }) {
   const navigate = useNavigate();
