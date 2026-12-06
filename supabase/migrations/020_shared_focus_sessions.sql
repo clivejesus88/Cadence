@@ -166,7 +166,18 @@ create policy "shared focus members can update tasks"
 drop policy if exists "shared focus members can delete tasks" on public.shared_focus_tasks;
 create policy "shared focus members can delete tasks"
   on public.shared_focus_tasks for delete to authenticated
-  using (public.shared_focus_is_member(session_id));
+  using (
+    public.shared_focus_is_member(session_id)
+    and (
+      created_by = auth.uid()
+      or exists (
+        select 1
+        from public.shared_focus_sessions s
+        where s.id = shared_focus_tasks.session_id
+          and s.host_id = auth.uid()
+      )
+    )
+  );
 
 drop policy if exists "users can read their shared focus completions" on public.shared_focus_completions;
 create policy "users can read their shared focus completions"
