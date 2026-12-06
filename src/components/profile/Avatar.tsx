@@ -13,7 +13,7 @@ export function Avatar({ value, className = 'h-11 w-11', alt = 'Avatar' }: Avata
   const { preset, src } = resolveAvatar(value);
 
   if (src) {
-    return <img src={src} alt={alt} className={`rounded-[18px] object-cover shadow-[0_10px_20px_rgba(0,0,0,0.28)] ${className}`} />;
+    return <img src={src} alt={alt} referrerPolicy="no-referrer" loading="lazy" decoding="async" className={`rounded-[18px] object-cover shadow-[0_10px_20px_rgba(0,0,0,0.28)] ${className}`} />;
   }
 
   const p = preset ?? findAvatar('adventurer-ember');

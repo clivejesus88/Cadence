@@ -22,6 +22,7 @@ export function EditProfileSheet({ profile, onClose }: EditProfileSheetProps) {
   const [school, setSchool] = useState(profile.school);
   const [email, setEmail] = useState(profile.email);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl);
+  const [avatarError, setAvatarError] = useState('');
 
   const cleanName = sanitizeText(name, 60);
   const canSave = cleanName.length > 0 && (email.trim().length === 0 || isValidEmail(sanitizeEmail(email)));
@@ -31,20 +32,36 @@ export function EditProfileSheet({ profile, onClose }: EditProfileSheetProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file || !file.type.startsWith('image/')) return;
-    if (file.size > MAX_UPLOAD_BYTES) return;
+    setAvatarError('');
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setAvatarError('Choose a JPEG, PNG, or WebP image.');
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setAvatarError('Choose an image smaller than 8 MB.');
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setAvatarError('Could not read that image. Please try another file.');
+        return;
+      }
       const src = String(reader.result);
       const img = new Image();
       img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth * img.naturalHeight > 20_000_000) {
+          setAvatarError('That image is too large or could not be decoded. Please try another file.');
+          return;
+        }
         const canvas = document.createElement('canvas');
         canvas.width = AVATAR_SIZE;
         canvas.height = AVATAR_SIZE;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          setAvatarUrl(src);
+          setAvatarError('Your browser could not process that image. Please try another file.');
           return;
         }
         const scale = Math.max(AVATAR_SIZE / img.width, AVATAR_SIZE / img.height);
@@ -53,10 +70,22 @@ export function EditProfileSheet({ profile, onClose }: EditProfileSheetProps) {
         ctx.fillStyle = '#181c22';
         ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
         ctx.drawImage(img, (AVATAR_SIZE - w) / 2, (AVATAR_SIZE - h) / 2, w, h);
-        setAvatarUrl(canvas.toDataURL('image/jpeg', 0.85));
+        try {
+          const processed = canvas.toDataURL('image/jpeg', 0.85);
+          const safeAvatar = sanitizeAvatarUrl(processed);
+          if (!safeAvatar) {
+            setAvatarError('That image could not be processed safely. Please try another file.');
+            return;
+          }
+          setAvatarUrl(safeAvatar);
+        } catch {
+          setAvatarError('Your browser could not process that image. Please try another file.');
+        }
       };
+      img.onerror = () => setAvatarError('That image could not be decoded. Please try another file.');
       img.src = src;
     };
+    reader.onerror = () => setAvatarError('Could not read that image. Please try another file.');
     reader.readAsDataURL(file);
   };
 
@@ -96,10 +125,11 @@ export function EditProfileSheet({ profile, onClose }: EditProfileSheetProps) {
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             className="hidden"
             onChange={handleFileChange}
           />
+          {avatarError && <p role="alert" className="mt-2 text-center text-xs text-red-300">{avatarError}</p>}
           <p className="mt-3 text-xs font-medium text-neutral-500">
             {isCustomAvatar ? 'Using your uploaded photo' : 'Pick an avatar below'}
           </p>

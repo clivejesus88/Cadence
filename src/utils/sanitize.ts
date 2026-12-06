@@ -10,6 +10,8 @@ import type { BlockingRule } from '../types/blocklist';
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/g;
 const BIDI_CHARS = /[\u202A-\u202E\u2066-\u2069]/g;
+const HAS_CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/;
+const HAS_BIDI_CHARS = /[\u202A-\u202E\u2066-\u2069]/;
 
 export function sanitizeText(input: unknown, maxLength = 120): string {
   if (typeof input !== 'string') return '';
@@ -35,8 +37,8 @@ export function sanitizeMultiline(input: unknown, maxLength = 2000): string {
 }
 
 export function sanitizeEmail(input: unknown): string {
-  const value = typeof input === 'string' ? input.trim().toLowerCase() : '';
-  return value.replace(CONTROL_CHARS, '').replace(BIDI_CHARS, '').slice(0, 254);
+  const value = typeof input === 'string' ? input.replace(CONTROL_CHARS, '').replace(BIDI_CHARS, '').trim() : '';
+  return value.toLowerCase().slice(0, 254);
 }
 
 export function isValidEmail(input: string): boolean {
@@ -57,13 +59,21 @@ const HTTPS_URL = /^https:\/\/[^\s]+$/i;
  */
 export function sanitizeAvatarUrl(input: unknown): string {
   if (typeof input !== 'string') return '';
-  const value = input.trim().replace(CONTROL_CHARS, '').replace(BIDI_CHARS, '');
+  if (HAS_CONTROL_CHARS.test(input) || HAS_BIDI_CHARS.test(input)) return '';
+  const value = input.trim();
   if (value.length === 0) return '';
-  if (value.startsWith('preset:')) return value;
+  if (/^preset:[a-z0-9-]{1,60}$/i.test(value)) return value;
   if (value.length > 2_000_000) return ''; // ~2MB data URL ceiling
   if (IMAGE_DATA_URL.test(value)) return value;
   if (SAFE_IMAGE_PATH.test(value)) return value;
-  if (HTTPS_URL.test(value)) return value;
+  if (HTTPS_URL.test(value)) {
+    try {
+      const url = new URL(value);
+      if (url.protocol === 'https:' && url.hostname && !url.username && !url.password) return url.toString();
+    } catch {
+      return '';
+    }
+  }
   return '';
 }
 

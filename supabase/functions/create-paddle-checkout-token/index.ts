@@ -44,8 +44,9 @@ Deno.serve(async (req: Request) => {
   const match = authorization.match(/^Bearer\s+(.+)$/i);
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const signingSecret = Deno.env.get("PADDLE_CHECKOUT_SIGNING_SECRET") ?? "";
-  if (!supabaseUrl || !supabaseAnonKey || signingSecret.length < 32) {
+  if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey || signingSecret.length < 32) {
     console.error("[paddle-claim] required Supabase or signing configuration is missing");
     return response({ error: "Checkout claim service is not configured" }, 503);
   }
@@ -57,6 +58,36 @@ Deno.serve(async (req: Request) => {
   });
   const { data: { user }, error } = await supabase.auth.getUser(match[1]);
   if (error || !user) return response({ error: "Invalid or expired session" }, 401);
+
+  const admin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+  const { data: limitRows, error: limitError } = await admin.rpc("check_rate_limit", {
+    p_key: `paddle-claim:${user.id}`,
+    p_max: 5,
+    p_window_ms: 60_000,
+    p_lock_ms: 60_000,
+  });
+  if (limitError) {
+    console.error("[paddle-claim] rate-limit check failed:", limitError);
+    return response({ error: "Rate limit service unavailable" }, 503);
+  }
+  const limit = Array.isArray(limitRows) ? limitRows[0] : limitRows;
+  if (typeof limit?.allowed !== "boolean") {
+    console.error("[paddle-claim] rate-limit response was invalid");
+    return response({ error: "Rate limit service unavailable" }, 503);
+  }
+  if (!limit.allowed) {
+    const retrySeconds = Math.ceil(Math.max(0, Number(limit.retry_after_ms) || 0) / 1000);
+    return new Response(JSON.stringify({ error: "Too many requests" }), {
+      status: 429,
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "application/json",
+        "Retry-After": String(retrySeconds),
+      },
+    });
+  }
 
   const issuedAt = Math.floor(Date.now() / 1000);
   const claim = toBase64Url(new TextEncoder().encode(JSON.stringify({

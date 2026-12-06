@@ -87,7 +87,7 @@ async function rateLimit(
   max: number,
   windowMs: number,
   lockMs: number
-): Promise<{ allowed: boolean; retryAfterMs: number }> {
+): Promise<{ allowed: boolean; retryAfterMs: number } | null> {
   try {
     const { data, error } = await supabase.rpc("check_rate_limit", {
       p_key: key,
@@ -97,16 +97,17 @@ async function rateLimit(
     });
     if (error) {
       console.error("[rate-limit] rpc error:", error);
-      return { allowed: true, retryAfterMs: 0 }; // fail open — never block real users on limiter faults
+      return null;
     }
     const row = Array.isArray(data) ? data[0] : data;
+    if (!row || typeof row.allowed !== "boolean") return null;
     return {
-      allowed: Boolean(row?.allowed),
-      retryAfterMs: Number(row?.retry_after_ms ?? 0),
+      allowed: row.allowed,
+      retryAfterMs: Math.max(0, Number(row.retry_after_ms) || 0),
     };
   } catch (e) {
     console.error("[rate-limit] unexpected error:", e);
-    return { allowed: true, retryAfterMs: 0 };
+    return null;
   }
 }
 
@@ -130,6 +131,9 @@ Deno.serve(async (req: Request) => {
 
   // Max 5 subscription creations per minute per user.
   const limit = await rateLimit(`paypal-create:${user.id}`, 5, 60_000, 60_000);
+  if (!limit) {
+    return err("Rate limit service unavailable", 503);
+  }
   if (!limit.allowed) {
     const retrySeconds = Math.ceil(limit.retryAfterMs / 1000);
     return new Response("Too many requests", {

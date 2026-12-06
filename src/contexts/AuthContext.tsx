@@ -7,6 +7,7 @@ import { seedIfEmpty } from '../db/seed';
 import { detectTimezone } from '../utils/timezone';
 import { syncPushSubscription } from '../utils/push';
 import { consume, reset, formatRetry, AUTH_LIMIT } from '../utils/rateLimit';
+import { isValidEmail, sanitizeEmail, sanitizeText } from '../utils/sanitize';
 
 export interface AppUser {
   id: string;
@@ -20,13 +21,16 @@ interface AuthContextValue {
   isConfigured: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, name: string) => Promise<{ needsConfirmation: boolean }>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
+  recoveryMode: boolean;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function toAppUser(user: User): AppUser {
-  const metaName = (user.user_metadata?.name as string | undefined)?.trim() ?? '';
+  const metaName = sanitizeText(user.user_metadata?.name, 60);
   return {
     id: user.id,
     email: user.email ?? '',
@@ -39,8 +43,8 @@ async function applyUserSession(user: User): Promise<void> {
   setSyncUserId(user.id);
   await adoptLocalData(user.id);
 
-  const metaName = (user.user_metadata?.name as string | undefined)?.trim() ?? '';
-  await updateProfile({ name: metaName, email: user.email ?? '', timezone: detectTimezone() });
+  const metaName = sanitizeText(user.user_metadata?.name, 60);
+  await updateProfile({ name: metaName, email: sanitizeEmail(user.email), timezone: detectTimezone() });
 
   void syncPushSubscription(user.id).catch((error) => {
     console.error('[auth] failed to sync push subscription:', error);
@@ -51,6 +55,9 @@ async function applyUserSession(user: User): Promise<void> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recoveryMode, setRecoveryMode] = useState(
+    () => new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -65,7 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
     }
 
-    const subscribe = supabase.auth.onAuthStateChange((_event, session) => {
+    const subscribe = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       const u = session?.user ?? null;
       if (u) {
         setUser(toAppUser(u));
@@ -102,17 +110,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string): Promise<void> => {
     if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
+    const cleanEmail = sanitizeEmail(email);
+    if (!isValidEmail(cleanEmail) || !password || password.length > 72) {
+      throw new Error('Enter a valid email address and password.');
+    }
     const limit = consume('auth', AUTH_LIMIT);
     if (!limit.allowed) {
       throw new Error(`Too many attempts. Please wait ${formatRetry(limit.retryAfterMs)} and try again.`);
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
     if (error) throw error;
+    setRecoveryMode(false);
     reset('auth');
   };
 
   const signUp = async (email: string, password: string, name: string): Promise<{ needsConfirmation: boolean }> => {
     if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
+    const cleanEmail = sanitizeEmail(email);
+    const cleanName = sanitizeText(name, 60);
+    if (!isValidEmail(cleanEmail) || !cleanName || password.length < 6 || password.length > 72) {
+      throw new Error('Enter a valid email, a name, and a password between 6 and 72 characters.');
+    }
     const limit = consume('auth', AUTH_LIMIT);
     if (!limit.allowed) {
       throw new Error(`Too many attempts. Please wait ${formatRetry(limit.retryAfterMs)} and try again.`);
@@ -121,10 +139,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? new URL('/signup?install=1', window.location.origin).toString()
       : undefined;
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: cleanEmail,
       password,
       options: {
-        data: { name },
+        data: { name: cleanName },
         ...(confirmationRedirect ? { emailRedirectTo: confirmationRedirect } : {})
       }
     });
@@ -136,8 +154,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { needsConfirmation: !data.session };
   };
 
+  const requestPasswordReset = async (email: string): Promise<void> => {
+    if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
+    const cleanEmail = sanitizeEmail(email);
+    if (!isValidEmail(cleanEmail)) throw new Error('Please enter a valid email address.');
+    const limit = consume('auth', AUTH_LIMIT);
+    if (!limit.allowed) {
+      throw new Error(`Too many attempts. Please wait ${formatRetry(limit.retryAfterMs)} and try again.`);
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: new URL('/sign-in', window.location.origin).toString()
+    });
+    if (error) throw error;
+  };
+
+  const updatePassword = async (password: string): Promise<void> => {
+    if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
+    if (password.length < 6 || password.length > 72) {
+      throw new Error('Your password must be between 6 and 72 characters.');
+    }
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    setRecoveryMode(false);
+    reset('auth');
+    window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+  };
+
   const signOut = async (): Promise<void> => {
     if (supabase) await supabase.auth.signOut();
+    setRecoveryMode(false);
     setSyncUserId(null);
     setUser(null);
   };
@@ -148,6 +193,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isConfigured: isSupabaseConfigured,
     signIn,
     signUp,
+    requestPasswordReset,
+    updatePassword,
+    recoveryMode,
     signOut
   };
 

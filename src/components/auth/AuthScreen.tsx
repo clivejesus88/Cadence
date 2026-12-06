@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
   ChevronLeftIcon,
@@ -20,8 +20,8 @@ interface AuthScreenProps {
 const HERO_IMAGE_URL = "/2db10ed4-907b-405f-a887-1dfb58489242.jpg";
 
 export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthScreenProps) {
-  const { signIn, signUp } = useAuth();
-  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
+  const { signIn, signUp, requestPasswordReset, updatePassword, recoveryMode } = useAuth();
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot' | 'reset'>(recoveryMode ? 'reset' : initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,21 +30,39 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    if (recoveryMode) setMode('reset');
+  }, [recoveryMode]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setNotice(null);
 
     const cleanEmail = sanitizeEmail(email);
-    const cleanName = sanitizeText(name, 60);
-    if (!isValidEmail(cleanEmail)) {
+    if (mode !== 'reset' && !isValidEmail(cleanEmail)) {
       setError('Please enter a valid email address.');
       return;
     }
 
     setBusy(true);
     try {
+      if (mode === 'forgot') {
+        await requestPasswordReset(cleanEmail);
+        setNotice('If an account exists for that email, we’ve sent a password reset link.');
+        return;
+      }
+      if (mode === 'reset') {
+        await updatePassword(password);
+        onSuccess();
+        return;
+      }
       if (mode === 'signup') {
+        const cleanName = sanitizeText(name, 60);
+        if (!cleanName) {
+          setError('Please enter your name.');
+          return;
+        }
         const { needsConfirmation } = await signUp(cleanEmail, password, cleanName);
         if (needsConfirmation) {
           setNotice(`We sent a confirmation link to ${cleanEmail}. Confirm it, then sign in.`);
@@ -68,6 +86,15 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
     setError(null);
     setNotice(null);
   };
+
+  const showPassword = mode === 'signin' || mode === 'signup' || mode === 'reset';
+  const title = mode === 'signup'
+    ? 'Create your account'
+    : mode === 'forgot'
+      ? 'Reset your password'
+      : mode === 'reset'
+        ? 'Choose a new password'
+        : 'Welcome back';
 
   return (
     <div className="relative w-full min-h-[100dvh] overflow-hidden bg-ink-950">
@@ -100,31 +127,40 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.5, ease: 'easeOut' }}
               className="mt-2 text-sm text-neutral-300">
-              {mode === 'signin' ? 'Welcome back' : 'Create your account'}
+              {title}
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25, duration: 0.5, ease: 'easeOut' }}
               className="mt-1.5 text-sm text-neutral-400">
-              {mode === 'signin' ? 'Sign in to access your focus space.' : 'Sign up to sync your focus data across devices.'}
+              {mode === 'signup'
+                ? 'Sign up to sync your focus data across devices.'
+                : mode === 'forgot'
+                  ? 'We’ll email you a secure password reset link.'
+                  : mode === 'reset'
+                    ? 'Choose a new password for your account.'
+                    : 'Sign in to access your focus space.'}
             </motion.p>
           </div>
 
           <div className="glass-strong mt-6 rounded-3xl p-5">
-            <div className="glass-inset flex rounded-full p-1">
-              {(['signin', 'signup'] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={toggleMode}
-                  aria-pressed={mode === m}
-                  className={`flex-1 rounded-full py-3 text-sm font-semibold transition-all active:scale-95 ${
-                    mode === m ? 'bg-white text-ink-950' : 'text-neutral-300'
-                  }`}>
-                  {m === 'signin' ? 'Sign in' : 'Sign up'}
-                </button>
-              ))}
-            </div>
+            {mode !== 'forgot' && mode !== 'reset' && (
+              <div className="glass-inset flex rounded-full p-1">
+                {(['signin', 'signup'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={toggleMode}
+                    aria-pressed={mode === m}
+                    className={`flex-1 rounded-full py-3 text-sm font-semibold transition-all active:scale-95 ${
+                      mode === m ? 'bg-white text-ink-950' : 'text-neutral-300'
+                    }`}>
+                    {m === 'signin' ? 'Sign in' : 'Sign up'}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-4 px-5 pb-5 pt-5">
               {mode === 'signup' && (
@@ -149,7 +185,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
                 </motion.label>
               )}
 
-              <label className="block">
+              {mode !== 'reset' && <label className="block">
                 <span className="mb-1.5 block text-xs font-medium text-neutral-400">Email</span>
                 <div className="glass-inset flex items-center gap-2.5 rounded-2xl px-3.5 py-3">
                   <MailIcon className="h-4 w-4 text-neutral-500" />
@@ -164,25 +200,29 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
                     className="w-full bg-transparent text-base text-white placeholder:text-neutral-600 focus:outline-none"
                   />
                 </div>
-              </label>
+              </label>}
 
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-neutral-400">Password</span>
-                <div className="glass-inset flex items-center gap-2.5 rounded-2xl px-3.5 py-3">
-                  <LockIcon className="h-4 w-4 text-neutral-500" />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={6}
-                    maxLength={72}
-                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                    placeholder="At least 6 characters"
-                    className="w-full bg-transparent text-sm text-white placeholder:text-neutral-600 focus:outline-none"
-                  />
-                </div>
-              </label>
+              {showPassword && (
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-medium text-neutral-400">
+                    {mode === 'reset' ? 'New password' : 'Password'}
+                  </span>
+                  <div className="glass-inset flex items-center gap-2.5 rounded-2xl px-3.5 py-3">
+                    <LockIcon className="h-4 w-4 text-neutral-500" />
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      minLength={mode === 'signin' ? 1 : 6}
+                      maxLength={72}
+                      autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                      placeholder={mode === 'signin' ? 'Your password' : 'At least 6 characters'}
+                      className="w-full bg-transparent text-sm text-white placeholder:text-neutral-600 focus:outline-none"
+                    />
+                  </div>
+                </label>
+              )}
 
               {error && (
                 <motion.p
@@ -212,23 +252,47 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
                   </span>
                 ) : mode === 'signin' ? (
                   'Sign in'
-                ) : (
+                ) : mode === 'signup' ? (
                   'Create account'
+                ) : mode === 'forgot' ? (
+                  'Send reset link'
+                ) : (
+                  'Update password'
                 )}
               </button>
-              <div className="flex items-center justify-center gap-2 text-xs text-neutral-500">
-                <ShieldCheckIcon className="h-3.5 w-3.5" />
-                <span>Your data stays private & encrypted</span>
-              </div>
+              {mode !== 'forgot' && mode !== 'reset' && (
+                <div className="flex items-center justify-center gap-2 text-xs text-neutral-500">
+                  <ShieldCheckIcon className="h-3.5 w-3.5" />
+                  <span>Your data stays private & encrypted</span>
+                </div>
+              )}
             </form>
           </div>
 
-          <p className="mt-5 text-center text-sm text-neutral-500">
-            {mode === 'signin' ? 'New to Cadence?' : 'Already have an account?'}{' '}
-            <button onClick={toggleMode} className="hit-slop px-2 py-2 font-semibold text-ember-400 transition-colors hover:text-ember-300 active:text-white">
-              {mode === 'signin' ? 'Create one' : 'Sign in'}
+          {mode === 'signin' && (
+            <button
+              type="button"
+              onClick={() => { setMode('forgot'); setError(null); setNotice(null); }}
+              className="hit-slop mt-3 block w-full py-2 text-center text-sm font-semibold text-ember-400 transition-colors hover:text-ember-300">
+              Forgot password?
             </button>
-          </p>
+          )}
+          {mode === 'forgot' && (
+            <button
+              type="button"
+              onClick={() => { setMode('signin'); setError(null); setNotice(null); }}
+              className="hit-slop mt-3 block w-full py-2 text-center text-sm font-semibold text-ember-400 transition-colors hover:text-ember-300">
+              Back to sign in
+            </button>
+          )}
+          {(mode === 'signin' || mode === 'signup') && (
+            <p className="mt-5 text-center text-sm text-neutral-500">
+              {mode === 'signin' ? 'New to Cadence?' : 'Already have an account?'}{' '}
+              <button type="button" onClick={toggleMode} className="hit-slop px-2 py-2 font-semibold text-ember-400 transition-colors hover:text-ember-300 active:text-white">
+                {mode === 'signin' ? 'Create one' : 'Sign in'}
+              </button>
+            </p>
+          )}
 
         </motion.div>
       </div>

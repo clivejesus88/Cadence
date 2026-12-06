@@ -17,11 +17,11 @@ function taskToRemote(row: TaskRow, uid: string): Record<string, unknown> {
   return {
     id: row.id,
     user_id: uid,
-    title: row.title,
-    subject: row.subject,
+    title: sanitizeText(row.title, 140) || 'Untitled task',
+    subject: sanitizeText(row.subject, 60) || 'General',
     estimated_pomodoros: row.estimatedPomodoros,
     completed_pomodoros: row.completedPomodoros,
-    due_date: row.dueDate,
+    due_date: sanitizeText(row.dueDate, 10),
     completed: row.completed,
     deleted: row.deleted,
     created_at: row.createdAt,
@@ -59,7 +59,7 @@ function preferencesToRemote(row: PreferencesRow, uid: string): Record<string, u
     block_during_focus: row.value.blockDuringFocus,
     strict_mode: row.value.strictMode,
     daily_goal_minutes: row.value.dailyGoalMinutes ?? 60,
-    blocking_rules: row.value.blockingRules ?? [],
+    blocking_rules: sanitizeBlockingRules(row.value.blockingRules),
     updated_at: row.updatedAt
   };
 }
@@ -67,11 +67,11 @@ function preferencesToRemote(row: PreferencesRow, uid: string): Record<string, u
 function profileToRemote(row: ProfileRow, uid: string): Record<string, unknown> {
   return {
     user_id: uid,
-    name: row.value.name,
-    email: row.value.email,
-    school: row.value.school,
-    avatar_url: row.value.avatarUrl,
-    timezone: row.value.timezone,
+    name: sanitizeText(row.value.name, 60),
+    email: sanitizeEmail(row.value.email),
+    school: sanitizeText(row.value.school, 80),
+    avatar_url: sanitizeAvatarUrl(row.value.avatarUrl) || 'preset:adventurer-ember',
+    timezone: sanitizeText(row.value.timezone, 64),
     updated_at: row.updatedAt
   };
 }

@@ -20,6 +20,8 @@ Everything needed to take Cadence live on Vercel + Supabase.
    009_rate_limits.sql   -- rate_limits table + check_rate_limit() RPC
    010_revenuecat.sql    -- RevenueCat subscription metadata and webhook tracking
    011_revenuecat_atomic_events.sql -- atomically deduplicates/orders webhook updates
+   012–018               -- leaderboard, billing, and push hardening migrations
+   019_security_hardening.sql -- atomic rate limits + database input sanitization
    ```
 
 3. Enable extensions `pg_cron`, `pg_net`, and `supabase_vault` (Dashboard →
@@ -32,6 +34,12 @@ Everything needed to take Cadence live on Vercel + Supabase.
    `dispatch-reminders` hourly with the same `CRON_SECRET` configured below.
    Store the project URL and cron secret in Vault; the migration includes the
    SQL to create the job.
+6. In Dashboard → Authentication → URL Configuration, allow the deployed
+`/sign-in` URL as a redirect destination for password recovery. In
+Authentication → Rate Limits, retain or configure the project’s server-side
+limits for sign-in, sign-up, and password recovery; those Supabase Auth
+limits protect the direct Auth API, while Cadence’s browser throttle is
+only an additional UX layer. Verify the limits are enabled before launch.
 
 ## 2. VAPID keys
 
@@ -90,10 +98,17 @@ supabase secrets set \
 Deploy:
 
 ```bash
+supabase functions deploy create-paddle-checkout-token
 supabase functions deploy revenuecat-webhook --no-verify-jwt
 supabase functions deploy send-push
 supabase functions deploy dispatch-reminders --no-verify-jwt
+supabase functions deploy paypal-create-subscription
 ```
+
+The Paddle and PayPal checkout endpoints and push delivery use the shared
+database limiter. They return `503` rather than proceeding if that limiter
+cannot be reached, and the `019_security_hardening.sql` migration restricts its
+RPC to the service role.
 
 RevenueCat authenticates with the configured Authorization header, and the
 reminder dispatcher authenticates with `x-cron-secret`; neither uses a Supabase
