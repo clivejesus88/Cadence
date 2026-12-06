@@ -43,6 +43,29 @@ create table if not exists public.shared_focus_completions (
 create index if not exists shared_focus_tasks_order_idx
   on public.shared_focus_tasks (session_id, position, created_at);
 
+create or replace function public.normalize_shared_focus_text(p_value text, p_max_length integer)
+returns text
+language sql
+immutable
+set search_path = public, pg_temp
+as $$
+  select left(
+    btrim(regexp_replace(
+      translate(
+        coalesce(p_value, ''),
+        chr(8234) || chr(8235) || chr(8236) || chr(8237) || chr(8238)
+          || chr(8294) || chr(8295) || chr(8296) || chr(8297),
+        ''
+      ),
+      '[[:cntrl:]]+', ' ', 'g'
+    )),
+    greatest(0, least(coalesce(p_max_length, 0), 5000))
+  )
+$$;
+
+revoke all on function public.normalize_shared_focus_text(text, integer) from public, anon;
+grant execute on function public.normalize_shared_focus_text(text, integer) to authenticated;
+
 create or replace function public.set_shared_focus_updated_at()
 returns trigger
 language plpgsql
@@ -172,8 +195,8 @@ as $$
 declare
   v_id uuid := gen_random_uuid();
   v_code text := replace(gen_random_uuid()::text, '-', '');
-  v_title text := public.normalize_user_text(p_title, 80);
-  v_name text := coalesce(nullif(public.normalize_user_text(p_display_name, 60), ''), 'Focus buddy');
+  v_title text := public.normalize_shared_focus_text(p_title, 80);
+  v_name text := coalesce(nullif(public.normalize_shared_focus_text(p_display_name, 60), ''), 'Focus buddy');
   v_task jsonb;
   v_position integer := 0;
   v_task_title text;
@@ -204,7 +227,7 @@ begin
 
   for v_task in select value from jsonb_array_elements(p_tasks)
   loop
-    v_task_title := public.normalize_user_text(v_task ->> 'title', 120);
+    v_task_title := public.normalize_shared_focus_text(v_task ->> 'title', 120);
     if v_task_title <> '' then
       insert into public.shared_focus_tasks (session_id, title, position, created_by)
       values (v_id, v_task_title, v_position, auth.uid());
@@ -227,7 +250,7 @@ set search_path = public, pg_temp
 as $$
 declare
   v_session public.shared_focus_sessions%rowtype;
-  v_name text := coalesce(nullif(public.normalize_user_text(p_display_name, 60), ''), 'Focus buddy');
+  v_name text := coalesce(nullif(public.normalize_shared_focus_text(p_display_name, 60), ''), 'Focus buddy');
   v_next_host uuid;
 begin
   if auth.uid() is null then
