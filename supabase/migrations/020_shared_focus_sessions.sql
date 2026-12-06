@@ -32,6 +32,14 @@ create table if not exists public.shared_focus_tasks (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.shared_focus_completions (
+  session_id uuid not null references public.shared_focus_sessions (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  duration_seconds integer not null check (duration_seconds > 0),
+  completed_at timestamptz not null default now(),
+  primary key (session_id, user_id)
+);
+
 create index if not exists shared_focus_tasks_order_idx
   on public.shared_focus_tasks (session_id, position, created_at);
 
@@ -71,6 +79,7 @@ grant execute on function public.shared_focus_is_member(uuid) to authenticated;
 alter table public.shared_focus_sessions enable row level security;
 alter table public.shared_focus_participants enable row level security;
 alter table public.shared_focus_tasks enable row level security;
+alter table public.shared_focus_completions enable row level security;
 
 drop policy if exists "shared focus members can read sessions" on public.shared_focus_sessions;
 create policy "shared focus members can read sessions"
@@ -107,10 +116,17 @@ create policy "shared focus members can delete tasks"
   on public.shared_focus_tasks for delete to authenticated
   using (public.shared_focus_is_member(session_id));
 
+drop policy if exists "users can read their shared focus completions" on public.shared_focus_completions;
+create policy "users can read their shared focus completions"
+  on public.shared_focus_completions for select to authenticated
+  using (user_id = auth.uid());
+
 grant select on public.shared_focus_sessions to authenticated;
 grant select on public.shared_focus_participants to authenticated;
 grant select on public.shared_focus_tasks to authenticated;
-grant insert, update, delete on public.shared_focus_tasks to authenticated;
+grant select on public.shared_focus_completions to authenticated;
+grant insert (session_id, title, position, created_by), delete on public.shared_focus_tasks to authenticated;
+grant update (completed) on public.shared_focus_tasks to authenticated;
 
 create or replace function public.create_shared_focus_session(
   p_title text,
@@ -234,6 +250,12 @@ begin
       update public.shared_focus_sessions
       set host_id = v_next_host
       where id = v_session.id;
+      v_session.host_id := v_next_host;
+    else
+      update public.shared_focus_sessions
+      set host_id = auth.uid()
+      where id = v_session.id;
+      v_session.host_id := auth.uid();
     end if;
   end if;
 
@@ -331,6 +353,42 @@ begin
   end if;
 end $$;
 
+create or replace function public.record_shared_focus_completion(p_session_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_duration integer;
+begin
+  if auth.uid() is null or not public.shared_focus_is_member(p_session_id) then
+    raise exception 'You are not a participant in this focus room';
+  end if;
+
+  insert into public.shared_focus_completions (session_id, user_id, duration_seconds)
+  select id, auth.uid(), target_seconds
+  from public.shared_focus_sessions
+  where id = p_session_id and status = 'completed'
+  on conflict (session_id, user_id) do nothing
+  returning duration_seconds into v_duration;
+
+  return v_duration;
+end $$;
+
+create or replace function public.get_shared_focus_weekly_count()
+returns integer
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select count(*)::integer
+  from public.shared_focus_completions
+  where user_id = auth.uid()
+    and completed_at >= date_trunc('week', now())
+$$;
+
 create or replace function public.leave_shared_focus_session(p_session_id uuid)
 returns void
 language plpgsql
@@ -379,11 +437,15 @@ revoke all on function public.create_shared_focus_session(text, integer, text, t
 revoke all on function public.join_shared_focus_session(text, text, text) from public, anon;
 revoke all on function public.control_shared_focus_session(uuid, text) from public, anon;
 revoke all on function public.heartbeat_shared_focus_session(uuid) from public, anon;
+revoke all on function public.record_shared_focus_completion(uuid) from public, anon;
+revoke all on function public.get_shared_focus_weekly_count() from public, anon;
 revoke all on function public.leave_shared_focus_session(uuid) from public, anon;
 grant execute on function public.create_shared_focus_session(text, integer, text, text, jsonb) to authenticated;
 grant execute on function public.join_shared_focus_session(text, text, text) to authenticated;
 grant execute on function public.control_shared_focus_session(uuid, text) to authenticated;
 grant execute on function public.heartbeat_shared_focus_session(uuid) to authenticated;
+grant execute on function public.record_shared_focus_completion(uuid) to authenticated;
+grant execute on function public.get_shared_focus_weekly_count() to authenticated;
 grant execute on function public.leave_shared_focus_session(uuid) to authenticated;
 
 do $$

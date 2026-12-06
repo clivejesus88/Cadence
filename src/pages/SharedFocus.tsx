@@ -15,6 +15,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
 import { useSettings } from '../contexts/SettingsContext';
+import { useAppData } from '../contexts/AppDataContext';
 import { Avatar } from '../components/profile/Avatar';
 import { CircularTimer } from '../components/CircularTimer';
 import { TickRing } from '../components/focus/TickRing';
@@ -22,10 +23,12 @@ import {
   addSharedFocusTask,
   controlSharedFocusSession,
   createSharedFocusSession,
+  getSharedFocusWeeklyCount,
   heartbeatSharedFocusSession,
   joinSharedFocusSession,
   leaveSharedFocusSession,
   loadSharedFocusRoom,
+  recordSharedFocusCompletion,
   subscribeToSharedFocusSession,
   updateSharedFocusTask
 } from '../data/sharedFocus';
@@ -39,18 +42,23 @@ export function SharedFocus() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { profile, preferences } = useSettings();
+  const { logSession } = useAppData();
   const [session, setSession] = useState<SharedFocusSession | null>(null);
   const [participants, setParticipants] = useState<SharedFocusParticipant[]>([]);
   const [tasks, setTasks] = useState<SharedFocusTask[]>([]);
   const [title, setTitle] = useState('');
-  const [durationMinutes, setDurationMinutes] = useState(preferences.defaultDuration);
+  const [durationMinutes, setDurationMinutes] = useState(
+    durationOptions.includes(preferences.defaultDuration) ? preferences.defaultDuration : 25
+  );
   const [planText, setPlanText] = useState('');
   const [newTask, setNewTask] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [weeklyCount, setWeeklyCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(Boolean(inviteCode));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const roomIdRef = useRef<string | null>(null);
+  const completionPendingRef = useRef(false);
+  const completionRecordedRef = useRef(false);
   const displayName = profile.name || user?.name || 'Focus buddy';
 
   const reloadRoom = useCallback(async (roomId: string) => {
@@ -79,7 +87,6 @@ export function SharedFocus() {
       avatarUrl: profile.avatarUrl
     }).then((roomId) => {
       if (!active) return;
-      roomIdRef.current = roomId;
       return reloadRoom(roomId);
     }).catch((joinError: unknown) => {
       if (active) setError(joinError instanceof Error ? joinError.message : 'Could not join this focus room.');
@@ -88,7 +95,6 @@ export function SharedFocus() {
     });
     return () => {
       active = false;
-      roomIdRef.current = null;
     };
   }, [inviteCode, user, displayName, profile.avatarUrl, reloadRoom]);
 
@@ -128,6 +134,22 @@ export function SharedFocus() {
     return () => window.clearInterval(timer);
   }, [session]);
 
+  useEffect(() => {
+    completionRecordedRef.current = false;
+  }, [session?.id]);
+
+  useEffect(() => {
+    if (session?.status !== 'completed' || completionRecordedRef.current) return;
+    completionRecordedRef.current = true;
+    void recordSharedFocusCompletion(session.id).then((durationSeconds) => {
+      if (durationSeconds !== null) logSession(durationSeconds);
+      return getSharedFocusWeeklyCount();
+    }).then(setWeeklyCount).catch((recordError: unknown) => {
+      completionRecordedRef.current = false;
+      setError(recordError instanceof Error ? recordError.message : 'Could not save your shared focus session.');
+    });
+  }, [session, logSession]);
+
   const isHost = Boolean(user && session && session.host_id === user.id);
   const activeParticipants = useMemo(() => {
     const cutoff = Date.now() - 90000;
@@ -146,8 +168,14 @@ export function SharedFocus() {
           : 'FOCUS REMAINING';
 
   useEffect(() => {
-    if (!isHost || !session || session.status !== 'running' || elapsedSeconds < session.target_seconds) return;
+    if (session?.status !== 'running') {
+      completionPendingRef.current = false;
+      return;
+    }
+    if (!isHost || elapsedSeconds < session.target_seconds + 2 || completionPendingRef.current) return;
+    completionPendingRef.current = true;
     void controlSharedFocusSession(session.id, 'complete').catch((completeError: unknown) => {
+      completionPendingRef.current = false;
       setError(completeError instanceof Error ? completeError.message : 'Could not complete the shared timer.');
     });
   }, [elapsedSeconds, isHost, session]);
@@ -169,7 +197,11 @@ export function SharedFocus() {
   const createRoom = async (event: FormEvent) => {
     event.preventDefault();
     if (!user) return;
-    const plan = planText.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 10);
+    const plan = planText.split('\n').map((item) => item.trim()).filter(Boolean);
+    if (plan.length > 10) {
+      setError('Add no more than 10 session plan items.');
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -217,7 +249,7 @@ export function SharedFocus() {
   const toggleTask = async (task: SharedFocusTask) => {
     setError('');
     try {
-      await       await updateSharedFocusTask(task.id, !task.completed);
+      await updateSharedFocusTask(task.id, !task.completed);
     } catch (taskError) {
       setError(taskError instanceof Error ? taskError.message : 'Could not update that plan item.');
     }
@@ -476,9 +508,13 @@ export function SharedFocus() {
 
           <div className="rounded-3xl border border-ember-400/15 bg-ember-500/[0.08] p-5">
             <p className="text-xs font-semibold text-ember-300">{isHost ? 'You’re hosting' : 'Shared focus'}</p>
-            <p className="mt-1 text-sm font-semibold text-white">A little focus, together.</p>
+            <p className="mt-1 text-sm font-semibold text-white">
+            {weeklyCount === null ? 'A little focus, together.' : `${weeklyCount} lock-ins this week`}
+            </p>
             <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-            Share the private link with up to {Math.max(0, 8 - participants.length)} more {participants.length === 7 ? 'person' : 'people'}.
+            {weeklyCount === null
+              ? `Share the private link with up to ${Math.max(0, 8 - participants.length)} more ${participants.length === 7 ? 'person' : 'people'}.`
+              : 'Shared focus, without another meeting.'}
             </p>
           </div>
 

@@ -93,6 +93,21 @@ export async function heartbeatSharedFocusSession(sessionId: string): Promise<vo
   throwOnError(error);
 }
 
+export async function recordSharedFocusCompletion(sessionId: string): Promise<number | null> {
+  const { data, error } = await getClient().rpc('record_shared_focus_completion', {
+    p_session_id: sessionId
+  });
+  throwOnError(error);
+  return typeof data === 'number' ? data : null;
+}
+
+export async function getSharedFocusWeeklyCount(): Promise<number> {
+  const { data, error } = await getClient().rpc('get_shared_focus_weekly_count');
+  throwOnError(error);
+  if (typeof data !== 'number') throw new Error('Could not load your shared focus count.');
+  return data;
+}
+
 export async function addSharedFocusTask(sessionId: string, userId: string, title: string, position: number): Promise<void> {
   const { error } = await getClient().from('shared_focus_tasks').insert({
     session_id: sessionId,
