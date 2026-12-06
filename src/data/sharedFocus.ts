@@ -130,7 +130,11 @@ export async function leaveSharedFocusSession(sessionId: string): Promise<void> 
   throwOnError(error);
 }
 
-export function subscribeToSharedFocusSession(sessionId: string, onChange: () => void): () => void {
+export function subscribeToSharedFocusSession(
+  sessionId: string,
+  onChange: () => void,
+  onError: (message: string) => void
+): () => void {
   const client = getClient();
   const channel = client.channel(`shared-focus:${sessionId}`)
     .on('postgres_changes', {
@@ -151,7 +155,11 @@ export function subscribeToSharedFocusSession(sessionId: string, onChange: () =>
       table: 'shared_focus_tasks',
       filter: `session_id=eq.${sessionId}`
     }, onChange)
-    .subscribe();
+    .subscribe((status: string, error?: Error) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        onError(error?.message ?? 'Live updates are unavailable. Reconnecting…');
+      }
+    });
   return () => {
     void client.removeChannel(channel);
   };

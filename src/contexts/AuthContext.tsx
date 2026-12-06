@@ -135,9 +135,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!limit.allowed) {
       throw new Error(`Too many attempts. Please wait ${formatRetry(limit.retryAfterMs)} and try again.`);
     }
-    const confirmationRedirect = new URLSearchParams(window.location.search).get('install') === '1'
-      ? new URL('/signup?install=1', window.location.origin).toString()
-      : undefined;
+    const search = new URLSearchParams(window.location.search);
+    const returnTo = search.get('returnTo') ?? '';
+    const safeReturnTo = /^\/app\/shared\/[a-f0-9]{32}$/.test(returnTo) ? returnTo : null;
+    const confirmationRedirect = safeReturnTo
+      ? new URL(`/signup?returnTo=${encodeURIComponent(safeReturnTo)}`, window.location.origin).toString()
+      : search.get('install') === '1'
+        ? new URL('/signup?install=1', window.location.origin).toString()
+        : undefined;
     const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
       password,

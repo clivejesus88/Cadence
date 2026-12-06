@@ -58,6 +58,35 @@ create trigger set_shared_focus_updated_at
   before update on public.shared_focus_sessions
   for each row execute function public.set_shared_focus_updated_at();
 
+create or replace function public.limit_shared_focus_tasks()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_count integer;
+begin
+  perform 1
+  from public.shared_focus_sessions
+  where id = new.session_id
+  for update;
+
+  select count(*) into v_count
+  from public.shared_focus_tasks
+  where session_id = new.session_id;
+
+  if v_count >= 10 then
+    raise exception 'A shared focus plan can have up to 10 items';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists limit_shared_focus_tasks on public.shared_focus_tasks;
+create trigger limit_shared_focus_tasks
+  before insert on public.shared_focus_tasks
+  for each row execute function public.limit_shared_focus_tasks();
+
 create or replace function public.shared_focus_is_member(p_session_id uuid)
 returns boolean
 language sql

@@ -100,21 +100,25 @@ export function SharedFocus() {
 
   useEffect(() => {
     if (!session) return;
-    const unsubscribe = subscribeToSharedFocusSession(session.id, () => {
-      void reloadRoom(session.id);
-    });
+    const unsubscribe = subscribeToSharedFocusSession(
+      session.id,
+      () => void reloadRoom(session.id),
+      setError
+    );
     const heartbeat = () => {
       void heartbeatSharedFocusSession(session.id).catch((heartbeatError: unknown) => {
-        console.error('[shared-focus] heartbeat failed:', heartbeatError);
+        setError(heartbeatError instanceof Error ? heartbeatError.message : 'Could not refresh room presence.');
       });
     };
     heartbeat();
     const heartbeatTimer = window.setInterval(heartbeat, 20000);
+    const refreshTimer = window.setInterval(() => void reloadRoom(session.id), 30000);
     const onFocus = () => heartbeat();
     window.addEventListener('focus', onFocus);
     return () => {
       unsubscribe();
       window.clearInterval(heartbeatTimer);
+      window.clearInterval(refreshTimer);
       window.removeEventListener('focus', onFocus);
     };
   }, [session?.id, reloadRoom]);
@@ -387,7 +391,7 @@ export function SharedFocus() {
           <div className="flex flex-1 flex-col items-center justify-center py-8">
             <div className="relative">
               <div className="absolute inset-5 rounded-full bg-ember-500/10 blur-2xl" />
-              <TickRing size={272} radius={113} progress={progress} tickCount={44} />
+              <TickRing size={272} radius={102} progress={progress} tickCount={44} />
               <div className="absolute inset-0 flex items-center justify-center">
                 <CircularTimer size={248} strokeWidth={12} progress={progress}>
                   <div className="text-center">

@@ -1,10 +1,17 @@
 import { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { hasChosenAvatar } from '../../utils/onboarding';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
+  const requestedRoom = /^\/app\/shared\/[a-f0-9]{32}$/.test(location.pathname)
+    ? location.pathname
+    : null;
+  const signInPath = requestedRoom
+    ? `/signup?returnTo=${encodeURIComponent(requestedRoom)}`
+    : '/';
 
   if (loading) {
     return (
@@ -14,8 +21,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user) return <Navigate to="/" replace />;
-  if (!hasChosenAvatar(user.id)) return <Navigate to="/" replace />;
+  if (!user) return <Navigate to={signInPath} replace />;
+  if (!hasChosenAvatar(user.id)) return <Navigate to={signInPath} replace />;
 
   return <>{children}</>;
 }

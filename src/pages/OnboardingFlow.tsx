@@ -59,17 +59,19 @@ export function OnboardingFlow() {
   const [avatarError, setAvatarError] = useState('');
   const navigate = useNavigate();
   const { user } = useAuth();
+  const returnTo = searchParams.get('returnTo') ?? '';
+  const destination = /^\/app\/shared\/[a-f0-9]{32}$/.test(returnTo) ? returnTo : '/app/home';
 
   useEffect(() => {
     if (user && !searchParams.get('paywall')) {
       if (hasChosenAvatar(user.id)) {
-        navigate('/app/home', { replace: true });
+        navigate(destination, { replace: true });
       } else {
         setDisplayName((current) => current || user.name);
         setStep(7);
       }
     }
-  }, [user, navigate, searchParams]);
+  }, [user, navigate, searchParams, destination]);
 
   const enterApp = () => {
     if (!user) {
@@ -77,7 +79,7 @@ export function OnboardingFlow() {
       return;
     }
     if (hasChosenAvatar(user.id)) {
-      navigate('/app/home', { replace: true });
+      navigate(destination, { replace: true });
       return;
     }
     setStep(7);
@@ -92,7 +94,7 @@ export function OnboardingFlow() {
       await persistProfile({ name, avatarUrl: selectedAvatar });
       scheduleSync();
       markAvatarChosen(user.id);
-      navigate('/app/home', { replace: true });
+      navigate(destination, { replace: true });
     } catch (error) {
       console.error('[onboarding] failed to save avatar choice:', error);
       setAvatarError('Could not save your avatar. Please try again.');
