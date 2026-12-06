@@ -389,19 +389,17 @@ export function SharedFocus() {
           </div>
 
           <div className="flex flex-1 flex-col items-center justify-center py-8">
-            <div className="relative">
-              <div className="absolute inset-5 rounded-full bg-ember-500/10 blur-2xl" />
-              <TickRing size={272} radius={102} progress={progress} tickCount={44} />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <CircularTimer size={248} strokeWidth={12} progress={progress}>
-                  <div className="text-center">
-                    <p className="font-numeric text-5xl font-semibold tabular-nums text-white sm:text-6xl">
-                      {formatCountdown(remaining)}
-                    </p>
-                    <p className="mt-2 text-[10px] font-semibold tracking-[0.18em] text-neutral-500">{timerLabel}</p>
-                  </div>
-                </CircularTimer>
-              </div>
+            <div className="relative h-[248px] w-[248px] flex-shrink-0">
+              <div className="absolute inset-6 rounded-full bg-ember-500/10 blur-2xl" />
+              <TickRing size={248} radius={98} progress={progress} tickCount={40} />
+              <CircularTimer size={248} strokeWidth={12} progress={progress}>
+                <div className="text-center">
+                  <p className="font-numeric text-5xl font-semibold tabular-nums text-white sm:text-6xl">
+                    {formatCountdown(remaining)}
+                  </p>
+                  <p className="mt-2 text-[10px] font-semibold tracking-[0.18em] text-neutral-500">{timerLabel}</p>
+                </div>
+              </CircularTimer>
             </div>
             {session.status === 'planned' && (
               <p className="mt-5 text-xs text-neutral-500">{isHost ? 'Start when your group is ready.' : 'Waiting for the host to start.'}</p>
