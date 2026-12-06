@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDownIcon, RotateCcwIcon, ShieldCheckIcon, XIcon } from 'lucide-react';
+import { ChevronDownIcon, RotateCcwIcon, ShieldCheckIcon, UsersRoundIcon, XIcon } from 'lucide-react';
 import { ambientSounds } from '../../data/ambientSounds';
 import { useSettings } from '../../contexts/SettingsContext';
 import { Task } from '../../types/task';
@@ -20,6 +20,7 @@ interface SessionSetupProps {
   activeTask?: Task;
   resumeSeconds: number;
   onDiscardResume: () => void;
+  onSharedFocus: () => void;
   onStart: () => void;
   onUpgrade?: (feature: FeatureKey) => void;
 }
@@ -36,6 +37,7 @@ export function SessionSetup({
   activeTask,
   resumeSeconds,
   onDiscardResume,
+  onSharedFocus,
   onStart,
   onUpgrade
 }: SessionSetupProps) {
@@ -102,6 +104,14 @@ export function SessionSetup({
         className="w-full mt-8 py-4 rounded-full font-semibold text-[15px] bg-gradient-to-r from-ember-400 to-ember-600 text-ink-950 active:scale-[0.98] transition-transform">
         
         {resumeSeconds > 0 ? 'Resume Session' : 'Start Focusing'}
+      </button>
+
+      <button
+        type="button"
+        onClick={onSharedFocus}
+        className="glass-inset mt-3 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-medium text-neutral-300 transition-colors hover:text-white active:scale-[0.99]">
+        <UsersRoundIcon className="h-4 w-4 text-ember-400" />
+        Start a shared focus session
       </button>
 
       <div className="mt-5">

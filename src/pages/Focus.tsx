@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppData } from '../contexts/AppDataContext';
 import { useSettings } from '../contexts/SettingsContext';
 import { SessionSetup } from '../components/focus/SessionSetup';
@@ -24,6 +25,7 @@ type SessionKind = 'focus' | 'break';
 const MIN_LOGGABLE_SECONDS = 60; // ending almost instantly shouldn't count as a session
 
 export function Focus() {
+  const navigate = useNavigate();
   const { logSession, activeTaskId, tasks } = useAppData();
   const { preferences, profile } = useSettings();
   const premiumAccess = hasPremiumAccess(profile);
@@ -256,6 +258,7 @@ export function Focus() {
           activeTask={activeTask}
           resumeSeconds={resumeSeconds}
           onDiscardResume={() => saveResume(0)}
+          onSharedFocus={() => navigate('/app/shared')}
           onStart={() => startSession(durationMinutes)}
           onUpgrade={setUpgrade} />
         <UpgradeSheet feature={upgrade} onClose={() => setUpgrade(null)} />

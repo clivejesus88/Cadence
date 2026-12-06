@@ -14,6 +14,7 @@ const OnboardingFlow = lazy(() => import('./pages/OnboardingFlow').then((m) => (
 const AuthScreen = lazy(() => import('./components/auth/AuthScreen').then((m) => ({ default: m.AuthScreen })));
 const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));
 const Focus = lazy(() => import('./pages/Focus').then((m) => ({ default: m.Focus })));
+const SharedFocus = lazy(() => import('./pages/SharedFocus').then((m) => ({ default: m.SharedFocus })));
 const Planner = lazy(() => import('./pages/Planner').then((m) => ({ default: m.Planner })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 const Insights = lazy(() => import('./pages/Insights').then((m) => ({ default: m.Insights })));
@@ -169,6 +170,14 @@ export function App() {
                     element={
                       <Suspense fallback={<PageLoader />}>
                         <Focus />
+                      </Suspense>
+                    }
+                  />
+                  <Route
+                    path="shared/:inviteCode?"
+                    element={
+                      <Suspense fallback={<PageLoader />}>
+                        <SharedFocus />
                       </Suspense>
                     }
                   />
