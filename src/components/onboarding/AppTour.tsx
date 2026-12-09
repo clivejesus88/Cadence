@@ -56,6 +56,9 @@ interface TooltipPosition {
   top: number;
   left: number;
   width: number;
+  height: number;
+  arrowLeft: number;
+  placement: 'above' | 'below';
 }
 
 export function AppTourProvider({ children }: { children: ReactNode }) {
@@ -137,7 +140,18 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
         window.innerWidth - tooltipWidth - 16,
         Math.max(16, left + width / 2 - tooltipWidth / 2)
       );
-      setTooltipPosition({ top: tooltipTop, left: tooltipLeft, width: tooltipWidth });
+      const arrowLeft = Math.min(
+        tooltipWidth - 28,
+        Math.max(28, left + width / 2 - tooltipLeft)
+      );
+      setTooltipPosition({
+        top: tooltipTop,
+        left: tooltipLeft,
+        width: tooltipWidth,
+        height: tooltipHeight,
+        arrowLeft,
+        placement: placeBelow ? 'below' : 'above'
+      });
     };
 
     const scheduleSpotlightUpdate = () => {
@@ -251,7 +265,7 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
                 y={spotlight.top}
                 width={spotlight.width}
                 height={spotlight.height}
-                rx="18"
+                rx="20"
                 fill="black" />
             </mask>
           </defs>
@@ -265,12 +279,37 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
             y={spotlight.top}
             width={spotlight.width}
             height={spotlight.height}
-            rx="18"
+            rx="20"
             fill="none"
-            stroke="#fdba74"
-            strokeWidth="2"
-            className="drop-shadow-[0_0_12px_rgba(251,146,60,0.65)]" />
+            stroke="#f97316"
+            strokeOpacity="0.5"
+            strokeWidth="8" />
+          <rect
+            x={spotlight.left}
+            y={spotlight.top}
+            width={spotlight.width}
+            height={spotlight.height}
+            rx="20"
+            fill="none"
+            stroke="#fed7aa"
+            strokeWidth="2.5"
+            className="drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]" />
         </svg>
+      )}
+      {tooltipPosition && (
+        <span
+          aria-hidden="true"
+          className={`fixed z-[72] h-3 w-3 rotate-45 border-white/[0.12] bg-[#171b20] ${
+            tooltipPosition.placement === 'below'
+              ? 'border-l border-t'
+              : 'border-b border-r'
+          }`}
+          style={{
+            top: tooltipPosition.placement === 'below'
+              ? tooltipPosition.top - 6
+              : tooltipPosition.top + tooltipPosition.height - 6,
+            left: tooltipPosition.left + tooltipPosition.arrowLeft - 6
+          }} />
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.section
@@ -289,56 +328,54 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
               tooltipRef.current.querySelector<HTMLButtonElement>('button')?.focus();
             }
           }}
-          className="fixed z-[72] max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto rounded-[26px] border border-white/10 bg-[#151a20]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-6"
+          className="fixed z-[73] max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto rounded-[22px] border border-white/[0.12] bg-[#171b20]/[0.98] p-5 shadow-[0_20px_64px_rgba(0,0,0,0.7),0_0_0_1px_rgba(251,146,60,0.08)] backdrop-blur-2xl sm:p-5"
           style={tooltipPosition ?? {
             top: 'calc(50% - 8rem)',
             left: 'max(1rem, calc((100vw - 22.5rem) / 2))',
             width: 'min(22.5rem, calc(100vw - 2rem))'
           }}>
-          <div aria-hidden="true" className="absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-ember-400/80 to-transparent" />
           <div className="flex items-center justify-between gap-4">
-            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-ember-400 shadow-[0_0_10px_rgba(251,146,60,0.8)]" />
-              Kade tour
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
+              Kade <span className="mx-1.5 text-neutral-700">/</span> Quick tour
             </p>
-            <p className="text-xs tabular-nums text-neutral-500">
-              {String(activeStep + 1).padStart(2, '0')} <span className="text-neutral-700">/</span> {String(tourSteps.length).padStart(2, '0')}
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ember-300">
+              {String(activeStep + 1).padStart(2, '0')} <span className="text-neutral-600">of</span> {String(tourSteps.length).padStart(2, '0')}
             </p>
           </div>
           <div aria-hidden="true" className="mt-3 flex gap-1">
             {tourSteps.map((tourStep, index) => (
               <span
                 key={tourStep.path}
-                className={`h-1 flex-1 rounded-full transition-colors ${
-                  index <= activeStep ? 'bg-ember-400' : 'bg-white/10'
+                className={`h-0.5 flex-1 rounded-full transition-colors ${
+                  index < activeStep ? 'bg-ember-400/70' : index === activeStep ? 'bg-ember-300' : 'bg-white/10'
                 }`} />
             ))}
           </div>
-          <h2 id="app-tour-title" className="mt-4 font-display text-[22px] leading-tight text-white">
+          <h2 id="app-tour-title" className="mt-4 font-display text-xl leading-tight text-white">
             {step.title}
           </h2>
           <p className="mt-2 text-sm leading-6 text-neutral-300">{step.description}</p>
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3">
             <button
               type="button"
               onClick={finishTour}
-              className="rounded-full px-2 py-2 text-xs font-medium text-neutral-400 transition-colors hover:text-white">
-              Skip tour
+              className="rounded-full px-2 py-2 text-xs font-medium text-neutral-400 transition-colors hover:text-neutral-200">
+              Skip
             </button>
             <div className="flex gap-2">
               {activeStep > 0 && (
                 <button
                   type="button"
                   onClick={previousStep}
-                  className="rounded-full border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]">
+                  className="rounded-full border border-white/[0.12] px-4 py-2 text-xs font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]">
                   Back
                 </button>
               )}
               <button
                 type="button"
                 onClick={nextStep}
-                className="rounded-full bg-gradient-to-r from-ember-300 to-ember-500 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_6px_20px_rgba(249,115,22,0.18)] transition-transform active:scale-[0.98]">
-                {activeStep === tourSteps.length - 1 ? 'Finish tour' : 'Continue'}
+                className="rounded-full bg-ember-400 px-5 py-2 text-xs font-bold text-ink-950 transition-colors hover:bg-ember-300 active:scale-[0.98]">
+                {activeStep === tourSteps.length - 1 ? 'Finish' : 'Next'}
               </button>
             </div>
           </div>
