@@ -275,19 +275,8 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
             height={spotlight.height}
             rx="20"
             fill="none"
-            stroke="#f97316"
-            strokeOpacity="0.5"
-            strokeWidth="8" />
-          <rect
-            x={spotlight.left}
-            y={spotlight.top}
-            width={spotlight.width}
-            height={spotlight.height}
-            rx="20"
-            fill="none"
-            stroke="#fed7aa"
-            strokeWidth="2.5"
-            className="drop-shadow-[0_0_10px_rgba(251,146,60,0.8)]" />
+            stroke="#fb923c"
+            strokeWidth="2.5" />
         </svg>
       )}
       {tooltipPosition && (
@@ -313,16 +302,16 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="app-tour-title"
-          initial={{ opacity: 0, y: 10, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.985 }}
-          transition={{ duration: 0.24, ease: 'easeOut' }}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
           onAnimationComplete={() => {
             if (tooltipRef.current?.dataset.tourStep === String(activeStep)) {
               tooltipRef.current.querySelector<HTMLButtonElement>('button')?.focus();
             }
           }}
-          className="fixed z-[73] max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto rounded-[22px] border border-white/[0.12] bg-[#171b20]/[0.98] p-5 shadow-[0_20px_64px_rgba(0,0,0,0.7),0_0_0_1px_rgba(251,146,60,0.08)] backdrop-blur-2xl sm:p-5"
+          className="fixed z-[73] max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto rounded-[22px] border border-white/[0.12] bg-[#171b20] p-5 shadow-[0_16px_40px_rgba(0,0,0,0.55)] sm:p-5"
           style={tooltipPosition ?? {
             top: 'calc(50% - 8rem)',
             left: 'max(1rem, calc((100vw - 22.5rem) / 2))',
