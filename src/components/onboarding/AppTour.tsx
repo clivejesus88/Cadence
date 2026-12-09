@@ -107,8 +107,6 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    setSpotlight(null);
-    setTooltipPosition(null);
     let element: HTMLElement | null = null;
     let updateFrame: number | null = null;
 
@@ -120,11 +118,7 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       const top = Math.max(12, rect.top - padding);
       const right = Math.min(window.innerWidth - 12, rect.right + padding);
       const bottom = Math.min(window.innerHeight - 12, rect.bottom + padding);
-      if (right <= left || bottom <= top) {
-        setSpotlight(null);
-        setTooltipPosition(null);
-        return;
-      }
+      if (right <= left || bottom <= top) return;
 
       const width = right - left;
       const height = bottom - top;
