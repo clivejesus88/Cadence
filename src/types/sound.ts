@@ -18,6 +18,7 @@ export interface FocusStation {
   accent: string;
   provider: string;
   sourceUrl: string;
+  radioBrowserId: string;
   streamUrls: string[];
   fallbackSoundId: string;
   tag?: string;

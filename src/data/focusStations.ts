@@ -8,101 +8,42 @@ import {
 } from 'lucide-react';
 import { FocusStation } from '../types/sound';
 
+const radioBrowserStationUrl = (id: string) =>
+  `https://www.radio-browser.info/#/stations/byuuid/${id}`;
+
 export const focusStations: FocusStation[] = [
   {
-    id: 'somafm-groovesalad',
-    name: 'Groove Salad',
-    description: 'Chilled ambient and downtempo beats',
-    icon: WavesIcon,
-    premium: false,
-    category: 'focus',
-    accent: '#c4b5fd',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/groovesalad/',
-    streamUrls: [
-      'https://ice6.somafm.com/groovesalad-128-mp3',
-      'https://ice4.somafm.com/groovesalad-128-mp3',
-      'https://ice2.somafm.com/groovesalad-128-mp3',
-      'https://ice5.somafm.com/groovesalad-128-mp3'
-    ],
-    fallbackSoundId: 'study-flow',
-    tag: 'Downtempo · vocals may occur'
-  },
-  {
-    id: 'somafm-dronezone',
-    name: 'Drone Zone',
-    description: 'Atmospheric textures with minimal beats',
+    id: 'ambient-sleeping-pill',
+    name: 'Ambient Sleeping Pill',
+    description: 'Slow ambient, chillout, and electronic music',
     icon: AudioLinesIcon,
     premium: false,
     category: 'focus',
-    accent: '#38bdf8',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/dronezone/',
-    streamUrls: [
-      'https://ice4.somafm.com/dronezone-128-mp3',
-      'https://ice6.somafm.com/dronezone-128-mp3',
-      'https://ice2.somafm.com/dronezone-128-mp3',
-      'https://ice5.somafm.com/dronezone-128-mp3'
-    ],
-    fallbackSoundId: 'deep-focus',
-    tag: 'Deep ambient · minimal beats'
-  },
-  {
-    id: 'somafm-deepspaceone',
-    name: 'Deep Space One',
-    description: 'Deep ambient, experimental, and space music',
-    icon: RadioIcon,
-    premium: false,
-    category: 'focus',
     accent: '#818cf8',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/deepspaceone/',
-    streamUrls: [
-      'https://ice6.somafm.com/deepspaceone-128-mp3',
-      'https://ice4.somafm.com/deepspaceone-128-mp3',
-      'https://ice2.somafm.com/deepspaceone-128-mp3',
-      'https://ice5.somafm.com/deepspaceone-128-mp3'
-    ],
-    fallbackSoundId: 'soft-instrumental',
+    provider: 'Ambient Sleeping Pill',
+    sourceUrl: 'https://ambientsleepingpill.com/',
+    radioBrowserId: '5886456b-6ed3-40c8-a2c4-4167793d225b',
+    streamUrls: ['https://radio.stereoscenic.com/asp-h'],
+    fallbackSoundId: 'deep-focus',
     tag: 'Ambient · usually instrumental'
   },
   {
-    id: 'somafm-groovesalad-classic',
-    name: 'Groove Salad Classic',
-    description: 'The early-2000s mix of chilled ambient grooves',
-    icon: Music2Icon,
+    id: 'your-classical-relax',
+    name: 'YourClassical Relax',
+    description: 'A calmer classical music stream',
+    icon: PianoIcon,
     premium: false,
-    category: 'ambience',
-    accent: '#a78bfa',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/gsclassic/',
+    category: 'focus',
+    accent: '#fbbf24',
+    provider: 'YourClassical',
+    sourceUrl: 'https://www.yourclassical.org/',
+    radioBrowserId: '960ac54b-0601-11e8-ae97-52543be04c81',
     streamUrls: [
-      'https://ice4.somafm.com/gsclassic-128-mp3',
-      'https://ice6.somafm.com/gsclassic-128-mp3',
-      'https://ice2.somafm.com/gsclassic-128-mp3',
-      'https://ice5.somafm.com/gsclassic-128-mp3'
+      'https://relax.stream.publicradio.org/relax.mp3',
+      'http://relax.stream.publicradio.org/relax.mp3'
     ],
-    fallbackSoundId: 'study-flow',
-    tag: 'Downtempo · vocals may occur'
-  },
-  {
-    id: 'somafm-beatblender',
-    name: 'Beat Blender',
-    description: 'Deep house and downtempo chill',
-    icon: RadioIcon,
-    premium: false,
-    category: 'ambience',
-    accent: '#f472b6',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/beatblender/',
-    streamUrls: [
-      'https://ice4.somafm.com/beatblender-128-mp3',
-      'https://ice6.somafm.com/beatblender-128-mp3',
-      'https://ice2.somafm.com/beatblender-128-mp3',
-      'https://ice5.somafm.com/beatblender-128-mp3'
-    ],
-    fallbackSoundId: 'study-flow',
-    tag: 'Steady electronic pulse · vocals may occur'
+    fallbackSoundId: 'classical',
+    tag: 'Classical · vocal works may occur'
   },
   {
     id: 'kusc-classical',
@@ -111,9 +52,10 @@ export const focusStations: FocusStation[] = [
     icon: PianoIcon,
     premium: false,
     category: 'music',
-    accent: '#fbbf24',
+    accent: '#f59e0b',
     provider: 'Classical California',
     sourceUrl: 'https://www.classicalcalifornia.org/',
+    radioBrowserId: '21290f3a-26db-4bc6-a5e2-6266893ebb11',
     streamUrls: [
       'https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP128.mp3',
       'https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP256.mp3'
@@ -131,6 +73,7 @@ export const focusStations: FocusStation[] = [
     accent: '#34d399',
     provider: 'KNKX',
     sourceUrl: 'https://www.jazz24.org/',
+    radioBrowserId: 'c60cb1ef-b88f-4bbc-a24b-e911a534259f',
     streamUrls: [
       'https://knkx-live-a.edge.audiocdn.com/6285_128k',
       'https://knkx-live-a.edge.audiocdn.com/6285_256k'
@@ -139,42 +82,58 @@ export const focusStations: FocusStation[] = [
     tag: 'Jazz · vocal standards may occur'
   },
   {
-    id: 'somafm-sonicuniverse',
-    name: 'Sonic Universe',
-    description: 'Eclectic jazz and adventurous fusion',
+    id: '101-smooth-jazz',
+    name: '101 Smooth Jazz',
+    description: 'Easy-listening and smooth jazz',
     icon: Music2Icon,
     premium: false,
     category: 'music',
     accent: '#22c55e',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/sonicuniverse/',
+    provider: '101 Smooth Jazz',
+    sourceUrl: 'https://101smoothjazz.com/',
+    radioBrowserId: 'd28420a4-eccf-47a2-ace1-088c7e7cb7e0',
     streamUrls: [
-      'https://ice6.somafm.com/sonicuniverse-128-mp3',
-      'https://ice2.somafm.com/sonicuniverse-128-mp3',
-      'https://ice4.somafm.com/sonicuniverse-128-mp3',
-      'https://ice5.somafm.com/sonicuniverse-128-mp3'
+      'https://jking.cdnstream1.com/b22139_128mp3',
+      'http://jking.cdnstream1.com/b22139_128mp3'
+    ],
+    fallbackSoundId: 'jazz',
+    tag: 'Smooth jazz · vocals may occur'
+  },
+  {
+    id: 'lofi-247',
+    name: 'Lofi 24/7',
+    description: 'A continuous lofi and chillout stream',
+    icon: RadioIcon,
+    premium: false,
+    category: 'ambience',
+    accent: '#f472b6',
+    provider: 'Lofi 24/7',
+    sourceUrl: 'https://lofi247.com/',
+    radioBrowserId: '4260f1f5-d5b3-44d5-9666-355da4da0b21',
+    streamUrls: [
+      'https://usa9.fastcast4u.com/proxy/jamz?mp=/1',
+      'http://usa9.fastcast4u.com/proxy/jamz?mp=/1'
+    ],
+    fallbackSoundId: 'study-flow',
+    tag: 'Lofi · vocals may occur'
+  },
+  {
+    id: 'radio-swiss-jazz',
+    name: 'Radio Swiss Jazz',
+    description: 'A continuous mix of jazz and related styles',
+    icon: WavesIcon,
+    premium: false,
+    category: 'music',
+    accent: '#06b6d4',
+    provider: 'Radio Swiss Jazz',
+    sourceUrl: 'https://www.radioswissjazz.ch/',
+    radioBrowserId: '97796a69-e2f9-4346-b878-70e1a49bbde2',
+    streamUrls: [
+      'https://stream.srg-ssr.ch/m/rsj/mp3_128',
+      'http://stream.srg-ssr.ch/m/rsj/mp3_128'
     ],
     fallbackSoundId: 'jazz',
     tag: 'Jazz · vocals may occur'
-  },
-  {
-    id: 'somafm-illinois-street-lounge',
-    name: 'Illinois Street Lounge',
-    description: 'Vintage lounge, exotica, and bachelor-pad classics',
-    icon: Music2Icon,
-    premium: false,
-    category: 'music',
-    accent: '#f59e0b',
-    provider: 'SomaFM',
-    sourceUrl: 'https://somafm.com/illstreet/',
-    streamUrls: [
-      'https://ice6.somafm.com/illstreet-128-mp3',
-      'https://ice4.somafm.com/illstreet-128-mp3',
-      'https://ice2.somafm.com/illstreet-128-mp3',
-      'https://ice5.somafm.com/illstreet-128-mp3'
-    ],
-    fallbackSoundId: 'jazz',
-    tag: 'Lounge and jazz · vocals may occur'
   },
   {
     id: 'radio-paradise-mellow',
@@ -183,11 +142,14 @@ export const focusStations: FocusStation[] = [
     icon: CloudRainIcon,
     premium: false,
     category: 'ambience',
-    accent: '#06b6d4',
+    accent: '#38bdf8',
     provider: 'Radio Paradise',
     sourceUrl: 'https://www.radioparadise.com/',
+    radioBrowserId: 'e796d05e-f71b-11e9-bbf2-52543be04c81',
     streamUrls: ['https://stream.radioparadise.com/mellow-128'],
     fallbackSoundId: 'soft-instrumental',
     tag: 'Mellow mix · vocals common'
   }
 ];
+
+export { radioBrowserStationUrl };

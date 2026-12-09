@@ -1,6 +1,6 @@
 import { LockIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { focusStations } from '../../data/focusStations';
+import { focusStations, radioBrowserStationUrl } from '../../data/focusStations';
 import { PlaybackLevel, playbackLevels, soundCategories } from '../../types/sound';
 import { FeatureKey } from '../../utils/premium';
 
@@ -50,6 +50,14 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
       </div>
       }
 
+      <p className="mb-4 text-[10px] text-neutral-500">
+        Station directory by{' '}
+        <a href="https://www.radio-browser.info/" target="_blank" rel="noreferrer" className="underline hover:text-neutral-300">
+          Radio Browser
+        </a>
+        . Stream terms are set by each broadcaster.
+      </p>
+
       <div className="mb-5">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-neutral-500">Listening volume</p>
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Listening volume">
@@ -95,7 +103,15 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
             <p className="mt-0.5 truncate text-xs text-neutral-400">{selected.description}</p>
             <p className="mt-1 truncate text-[10px] font-medium text-neutral-500">
               <a href={selected.sourceUrl} target="_blank" rel="noreferrer" className="hover:text-neutral-300">
-                {selected.provider} · station info
+                {selected.provider} · station
+              </a>
+              {' · '}
+              <a
+                href={radioBrowserStationUrl(selected.radioBrowserId)}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-neutral-300">
+                directory record
               </a>
             </p>
             {selected.tag &&
