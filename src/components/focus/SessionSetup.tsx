@@ -107,7 +107,6 @@ export function SessionSetup({
       </button>
 
       <button
-        data-tour="focus-shared-room"
         type="button"
         onClick={onSharedFocus}
         className="glass-inset mt-3 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-medium text-neutral-300 transition-colors hover:text-white active:scale-[0.99]">

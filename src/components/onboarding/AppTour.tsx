@@ -28,7 +28,7 @@ const tourSteps = [
     path: '/app/shared',
     target: '[data-tour="shared-room-create"]',
     title: 'Focus alongside someone',
-    description: 'Choose a session length and a few tasks, then create a private room. Share its invite link so a friend can join the same focus session.'
+    description: "When you'd like company, choose Shared Focus from the Focus screen. Set a session length and optional task list, then share the private room link so others can join the same timer."
   },
   {
     path: '/app/insights',
