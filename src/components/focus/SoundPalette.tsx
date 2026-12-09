@@ -1,12 +1,14 @@
 import { LockIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { ambientSounds } from '../../data/ambientSounds';
-import { soundCategories } from '../../types/sound';
+import { focusStations } from '../../data/focusStations';
+import { FocusIntensity, focusIntensities, soundCategories } from '../../types/sound';
 import { FeatureKey } from '../../utils/premium';
 
 interface SoundPaletteProps {
   soundId: string;
   onChangeSound: (id: string) => void;
+  focusIntensity: FocusIntensity;
+  onChangeFocusIntensity: (intensity: FocusIntensity) => void;
   onUpgrade?: (feature: FeatureKey) => void;
   hasPremiumAccess: boolean;
   hideHeader?: boolean;
@@ -31,22 +33,40 @@ export function Equalizer({ active, className = '' }: {active: boolean;className
     </span>);
 }
 
-export function SoundPalette({ soundId, onChangeSound, onUpgrade, hasPremiumAccess, hideHeader, hideSelected }: SoundPaletteProps) {
-  const selected = ambientSounds.find((s) => s.id === soundId) ?? ambientSounds[0];
+export function SoundPalette({ soundId, onChangeSound, focusIntensity, onChangeFocusIntensity, onUpgrade, hasPremiumAccess, hideHeader, hideSelected }: SoundPaletteProps) {
+  const selected = focusStations.find((s) => s.id === soundId) ?? focusStations[0];
   const SelectedIcon = selected.icon;
   const selectedLocked = selected.premium && !hasPremiumAccess;
-  const freeCount = ambientSounds.filter((s) => !s.premium).length;
+  const freeCount = focusStations.filter((s) => !s.premium).length;
 
   return (
     <div className={hideHeader ? 'pt-4' : 'mt-8'}>
       {!hideHeader &&
       <div className="mb-3 flex items-end justify-between">
-        <p className="text-sm font-semibold text-white">Focus Sound</p>
+        <p className="text-sm font-semibold text-white">Radio Stations</p>
         <span className="text-[11px] font-medium text-neutral-500">
-          {hasPremiumAccess ? 'Full library unlocked' : `${freeCount} free sounds`}
+          {hasPremiumAccess ? 'Always available · generated locally' : `${freeCount} free stations`}
         </span>
       </div>
       }
+
+      <div className="mb-5">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-neutral-500">Focus level</p>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Focus level">
+          {focusIntensities.map((level) =>
+            <button
+              key={level.id}
+              type="button"
+              onClick={() => onChangeFocusIntensity(level.id)}
+              aria-pressed={focusIntensity === level.id}
+              className={`rounded-xl px-2 py-2.5 text-xs font-semibold transition-colors ${
+                focusIntensity === level.id ? 'bg-ember-500 text-ink-950' : 'glass-inset text-neutral-300 hover:text-white'
+              }`}>
+              {level.label}
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Now-selected hero */}
       {!hideSelected &&
@@ -88,7 +108,7 @@ export function SoundPalette({ soundId, onChangeSound, onUpgrade, hasPremiumAcce
 
       {/* Grouped palette */}
       {soundCategories.map((cat, catIndex) => {
-        const sounds = ambientSounds.filter((s) => s.category === cat.id);
+        const sounds = focusStations.filter((s) => s.category === cat.id);
         return (
           <div key={cat.id} className={catIndex === 0 ? '' : 'mt-6'}>
             <div className="mb-2.5 flex items-center gap-2">

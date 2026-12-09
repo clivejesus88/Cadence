@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon, RotateCcwIcon, ShieldCheckIcon, UsersRoundIcon, XIcon } from 'lucide-react';
-import { ambientSounds } from '../../data/ambientSounds';
+import { focusStations } from '../../data/focusStations';
+import { FocusIntensity } from '../../types/sound';
 import { useSettings } from '../../contexts/SettingsContext';
 import { Task } from '../../types/task';
 import { formatCountdown } from '../../utils/time';
@@ -15,6 +16,8 @@ interface SessionSetupProps {
   onChangeDuration: (m: number) => void;
   soundId: string;
   onChangeSound: (id: string) => void;
+  focusIntensity: FocusIntensity;
+  onChangeFocusIntensity: (intensity: FocusIntensity) => void;
   blockingEnabled: boolean;
   onToggleBlocking: (v: boolean) => void;
   activeTask?: Task;
@@ -32,6 +35,8 @@ export function SessionSetup({
   onChangeDuration,
   soundId,
   onChangeSound,
+  focusIntensity,
+  onChangeFocusIntensity,
   blockingEnabled,
   onToggleBlocking,
   activeTask,
@@ -44,7 +49,7 @@ export function SessionSetup({
   const { profile } = useSettings();
   const premiumAccess = hasPremiumAccess(profile);
   const [soundOpen, setSoundOpen] = useState(false);
-  const selectedSound = ambientSounds.find((s) => s.id === soundId) ?? ambientSounds[0];
+  const selectedSound = focusStations.find((s) => s.id === soundId) ?? focusStations[0];
   const SelectedSoundIcon = selectedSound.icon;
   const selectedSoundLocked = selectedSound.premium && !premiumAccess;
   return (
@@ -131,7 +136,7 @@ export function SessionSetup({
             <div className="flex items-center gap-2">
               <p className="truncate text-sm font-semibold text-white">{selectedSound.name}</p>
             </div>
-            <p className="mt-0.5 truncate text-xs text-neutral-400">Focus Sound</p>
+            <p className="mt-0.5 truncate text-xs text-neutral-400">Radio Station</p>
           </div>
           <span className="flex-shrink-0" style={{ color: selectedSound.accent }}>
             <Equalizer active={!selectedSoundLocked} />
@@ -151,7 +156,14 @@ export function SessionSetup({
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="overflow-hidden">
             
-              <SoundPalette soundId={soundId} onChangeSound={onChangeSound} onUpgrade={onUpgrade} hasPremiumAccess={premiumAccess} hideHeader />
+              <SoundPalette
+                soundId={soundId}
+                onChangeSound={onChangeSound}
+                focusIntensity={focusIntensity}
+                onChangeFocusIntensity={onChangeFocusIntensity}
+                onUpgrade={onUpgrade}
+                hasPremiumAccess={premiumAccess}
+                hideHeader />
             </motion.div>
           }
         </AnimatePresence>

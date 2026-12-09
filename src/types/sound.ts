@@ -1,13 +1,14 @@
 import type { LucideIcon } from 'lucide-react';
 
-export type SoundCategoryId = 'focus' | 'nature' | 'ambience' | 'music';
+export type SoundCategoryId = 'focus' | 'ambience' | 'music';
+export type FocusIntensity = 'quiet' | 'steady' | 'energized';
 
 export interface SoundCategory {
   id: SoundCategoryId;
   label: string;
 }
 
-export interface AmbientSound {
+export interface FocusStation {
   id: string;
   name: string;
   description: string;
@@ -15,14 +16,18 @@ export interface AmbientSound {
   premium: boolean;
   category: SoundCategoryId;
   accent: string;
-  // Short, factual trait line — tempo, lyrics, or psychoacoustic cue. Never an
-  // endorsement: these describe the sound, they don't claim clinical approval.
+  // Factual sound details only; do not imply clinical benefits.
   tag?: string;
 }
 
 export const soundCategories: SoundCategory[] = [
   { id: 'focus', label: 'Focus' },
-  { id: 'nature', label: 'Nature' },
   { id: 'ambience', label: 'Ambience' },
-  { id: 'music', label: 'Music' }
+  { id: 'music', label: 'Instrumental' }
+];
+
+export const focusIntensities: Array<{ id: FocusIntensity; label: string }> = [
+  { id: 'quiet', label: 'Quiet' },
+  { id: 'steady', label: 'Steady' },
+  { id: 'energized', label: 'More energy' }
 ];

@@ -7,7 +7,8 @@ import { ActiveSession } from '../components/focus/ActiveSession';
 import { SessionComplete } from '../components/focus/SessionComplete';
 import { FocusShield } from '../components/focus/FocusShield';
 import { UpgradeSheet } from '../components/premium/UpgradeSheet';
-import { ambientSounds } from '../data/ambientSounds';
+import { focusStations } from '../data/focusStations';
+import { FocusIntensity } from '../types/sound';
 import { startSound, stopSound } from '../utils/audio';
 import { hasPremiumAccess, FeatureKey } from '../utils/premium';
 import { setFocusSessionActive } from '../pwa';
@@ -35,8 +36,10 @@ export function Focus() {
   const [durationMinutes, setDurationMinutes] = useState(preferences.defaultDuration);
   const [targetSeconds, setTargetSeconds] = useState(preferences.defaultDuration * 60);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [soundId, setSoundId] = useState(ambientSounds[0].id);
+  const [soundId, setSoundId] = useState(focusStations[0].id);
+  const [focusIntensity, setFocusIntensity] = useState<FocusIntensity>('steady');
   const [soundPlaying, setSoundPlaying] = useState(false);
+  const [soundError, setSoundError] = useState<string | null>(null);
   const [blockingEnabled, setBlockingEnabled] = useState(preferences.blockDuringFocus);
   const [isPaused, setIsPaused] = useState(false);
   const [completedMinutes, setCompletedMinutes] = useState(0);
@@ -50,6 +53,12 @@ export function Focus() {
     if (seconds > 0) localStorage.setItem('cadence.resumeSeconds', String(seconds));
     else localStorage.removeItem('cadence.resumeSeconds');
   }, []);
+
+  const playSound = (id: string, intensity: FocusIntensity) => {
+    const started = startSound(id, intensity);
+    setSoundPlaying(started);
+    setSoundError(started ? null : 'Audio unavailable in this browser; you can continue silently.');
+  };
 
   // Wall-clock timing instead of tick counting: elapsed is derived from
   // Date.now() minus accumulated pause time, so background tabs and throttled
@@ -152,8 +161,7 @@ export function Focus() {
     setSessionType('focus');
     setIsPaused(false);
     setPhase('running');
-    startSound(soundId);
-    setSoundPlaying(true);
+    playSound(soundId, focusIntensity);
     notifySessionStarted(minutes, blockingEnabled);
   };
 
@@ -188,9 +196,14 @@ export function Focus() {
   const changeSound = (id: string) => {
     setSoundId(id);
     if (phase === 'running' && sessionType === 'focus') {
-      stopSound();
-      startSound(id);
-      setSoundPlaying(true);
+      playSound(id, focusIntensity);
+    }
+  };
+
+  const changeFocusIntensity = (intensity: FocusIntensity) => {
+    setFocusIntensity(intensity);
+    if (phase === 'running' && sessionType === 'focus' && soundPlaying) {
+      playSound(soundId, intensity);
     }
   };
 
@@ -198,9 +211,9 @@ export function Focus() {
     if (soundPlaying) {
       stopSound();
       setSoundPlaying(false);
+      setSoundError(null);
     } else {
-      startSound(soundId);
-      setSoundPlaying(true);
+      playSound(soundId, focusIntensity);
     }
   };
 
@@ -259,6 +272,8 @@ export function Focus() {
           onChangeDuration={setDurationMinutes}
           soundId={soundId}
           onChangeSound={setSoundId}
+          focusIntensity={focusIntensity}
+          onChangeFocusIntensity={changeFocusIntensity}
           blockingEnabled={blockingEnabled}
           onToggleBlocking={setBlockingEnabled}
           activeTask={activeTask}
@@ -284,8 +299,11 @@ export function Focus() {
           onEnd={endSession}
           strictMode={preferences.strictMode}
           soundId={soundId}
+          focusIntensity={focusIntensity}
+          soundError={soundError}
           soundPlaying={soundPlaying}
           onChangeSound={changeSound}
+          onChangeFocusIntensity={changeFocusIntensity}
           onToggleSound={toggleSound}
           onUpgrade={setUpgrade}
           hasPremiumAccess={premiumAccess}

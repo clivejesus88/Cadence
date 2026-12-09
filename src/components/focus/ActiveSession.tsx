@@ -6,10 +6,11 @@ import { CircularTimer } from '../CircularTimer';
 import { TickRing } from './TickRing';
 import { SoundPalette, Equalizer } from './SoundPalette';
 import { Modal, ModalHeader } from '../ui/Modal';
-import { ambientSounds } from '../../data/ambientSounds';
+import { focusStations } from '../../data/focusStations';
 import { formatCountdown } from '../../utils/time';
 import { FeatureKey } from '../../utils/premium';
 import { Task } from '../../types/task';
+import { FocusIntensity } from '../../types/sound';
 
 interface ActiveSessionProps {
   sessionType: 'focus' | 'break';
@@ -20,8 +21,11 @@ interface ActiveSessionProps {
   onEnd: () => void;
   strictMode: boolean;
   soundId: string;
+  focusIntensity: FocusIntensity;
+  soundError: string | null;
   soundPlaying: boolean;
   onChangeSound: (id: string) => void;
+  onChangeFocusIntensity: (intensity: FocusIntensity) => void;
   onToggleSound: () => void;
   onUpgrade?: (feature: FeatureKey) => void;
   hasPremiumAccess: boolean;
@@ -38,8 +42,11 @@ export function ActiveSession({
   onEnd,
   strictMode,
   soundId,
+  focusIntensity,
+  soundError,
   soundPlaying,
   onChangeSound,
+  onChangeFocusIntensity,
   onToggleSound,
   onUpgrade,
   hasPremiumAccess,
@@ -51,7 +58,7 @@ export function ActiveSession({
   const endLocked = strictMode && sessionType === 'focus' && !isOvertime;
   const displaySeconds = isOvertime ? elapsedSeconds - targetSeconds : Math.max(0, targetSeconds - elapsedSeconds);
   const progress = targetSeconds > 0 ? Math.min(1, elapsedSeconds / targetSeconds) : 0;
-  const sound = ambientSounds.find((s) => s.id === soundId) ?? ambientSounds[0];
+  const sound = focusStations.find((s) => s.id === soundId) ?? focusStations[0];
   const SoundIcon = sound.icon;
   const isBreathing = sessionType === 'focus' && !isPaused;
 
@@ -140,7 +147,7 @@ export function ActiveSession({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-white">{sound.name}</span>
                 <span className="block text-[11px] text-neutral-500">
-                  {soundPlaying ? 'Playing · tap to change' : 'Muted · tap to play'}
+                  {soundError ?? (soundPlaying ? 'Playing · tap to change' : 'Muted · tap to play')}
                 </span>
               </span>
               {soundPlaying &&
@@ -171,7 +178,7 @@ export function ActiveSession({
       <Modal open={showSounds} onClose={() => setShowSounds(false)} variant="sheet">
           <ModalHeader
           eyebrow="Session audio"
-          title="Focus sound"
+          title="Radio stations"
           onClose={() => setShowSounds(false)} />
 
           <div className="modal-divider my-4 h-px" />
@@ -179,6 +186,8 @@ export function ActiveSession({
           <SoundPalette
           soundId={soundId}
           onChangeSound={onChangeSound}
+          focusIntensity={focusIntensity}
+          onChangeFocusIntensity={onChangeFocusIntensity}
           onUpgrade={(feature) => {
             setShowSounds(false);
             onUpgrade?.(feature);
