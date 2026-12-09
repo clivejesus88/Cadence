@@ -131,7 +131,7 @@ export function OnboardingFlow() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5, ease: 'easeOut' }}
             className="font-display italic text-5xl tracking-tight text-white sm:text-6xl md:text-7xl">
-            Cadence
+            Kade
           </motion.p>
           <motion.p
             initial={{ opacity: 0, y: 12 }}

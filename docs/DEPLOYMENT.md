@@ -1,6 +1,6 @@
 # Deployment checklist
 
-Everything needed to take Cadence live on Vercel + Supabase.
+Everything needed to take Kade live on Vercel + Supabase.
 
 ## 1. Supabase project
 
@@ -38,7 +38,7 @@ Everything needed to take Cadence live on Vercel + Supabase.
 `/sign-in` URL as a redirect destination for password recovery. In
 Authentication → Rate Limits, retain or configure the project’s server-side
 limits for sign-in, sign-up, and password recovery; those Supabase Auth
-limits protect the direct Auth API, while Cadence’s browser throttle is
+limits protect the direct Auth API, while Kade’s browser throttle is
 only an additional UX layer. Verify the limits are enabled before launch.
 
 ## 2. VAPID keys

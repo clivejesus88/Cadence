@@ -1,4 +1,4 @@
-# Cadence — Product Hunt Launch Brief
+# Kade — Product Hunt Launch Brief
 
 > Working document. Fill in every `[bracketed]` placeholder before launch.
 > Search this file for `[` to find them all.
@@ -21,7 +21,7 @@
 
 | Field | Value |
 | --- | --- |
-| **Product** | Cadence |
+| **Product** | Kade |
 | **Category** | Productivity / Education / Student tools |
 | **Format** | Installable web app (PWA) — mobile-first |
 | **Core promise** | A calm, offline-first focus timer that helps students plan, focus, and actually finish |
@@ -49,7 +49,7 @@ Pick one. All are under the limit.
 
 ## 3. Short description (max 260 characters)
 
-> Cadence is an offline-first focus timer for students. Plan tasks, run focused sessions with soft soundscapes, keep a distraction plan, and build streaks with insights. Real push reminders keep you on track. No account needed — install as an app.
+> Kade is an offline-first focus timer for students. Plan tasks, run focused sessions with soft soundscapes, keep a distraction plan, and build streaks with insights. Real push reminders keep you on track. No account needed — install as an app.
 
 *(≈245 characters)*
 
@@ -57,7 +57,7 @@ Pick one. All are under the limit.
 
 ## 4. Elevated one-liner (for socials / press)
 
-> **Cadence is a calm, installable focus timer for students — plan your work, protect your attention, and build a study rhythm that survives real life.**
+> **Kade is a calm, installable focus timer for students — plan your work, protect your attention, and build a study rhythm that survives real life.**
 
 ---
 
@@ -65,7 +65,7 @@ Pick one. All are under the limit.
 
 Students don't fail to focus because they lack timers. They fail because every tool is either a bare countdown clock or a bloated productivity suite that wants a login, a subscription, and your soul before minute one.
 
-Cadence started with a simple question: *what if a focus app felt like a quiet room instead of another dashboard?*
+Kade started with a simple question: *what if a focus app felt like a quiet room instead of another dashboard?*
 
 So we built one that:
 
@@ -116,13 +116,13 @@ It's built for the student who studies on a bus, in a library with bad Wi-Fi, an
 - Anyone who wants a Pomodoro app that isn't a game.
 - Privacy-minded users who don't want an account to use a timer.
 
-**Anti-persona (be explicit):** teams, project managers, and people looking for OS-level app blocking. Cadence is a personal study rhythm tool, not enterprise productivity software.
+**Anti-persona (be explicit):** teams, project managers, and people looking for OS-level app blocking. Kade is a personal study rhythm tool, not enterprise productivity software.
 
 ---
 
 ## 8. Positioning & differentiation
 
-| Competitor type | Their weakness | Cadence's answer |
+| Competitor type | Their weakness | Kade's answer |
 | --- | --- | --- |
 | Plain Pomodoro timers | No planning, no memory | Tasks + resume + insights |
 | Notion/planner suites | Heavy, login-first, overwhelming | Calm, installable, focused |
@@ -140,7 +140,7 @@ It's built for the student who studies on a bus, in a library with bad Wi-Fi, an
 ## 9. Pricing
 
 - **Free during launch:** tasks, planner, focus timer, breaks, the full sound library, distraction planning, insights, streaks, and reminders.
-- **Optional Cadence Pro:** $6.99/month or **$47.99/year (≈$4/month — save 40%)**. All app features remain available without a subscription during launch.
+- **Optional Kade Pro:** $6.99/month or **$47.99/year (≈$4/month — save 40%)**. All app features remain available without a subscription during launch.
 - **Launch offer:** Pro yearly at the 40%-off launch price for the first cohort.
 
 State plainly in the first comment: *"The core app is free forever. Pro is optional and funds the servers and the next round of features."*
@@ -151,9 +151,9 @@ State plainly in the first comment: *"The core app is free forever. Pro is optio
 
 > Hey Product Hunt 👋
 >
-> I'm `[Your name]`, and I built Cadence because I kept abandoning focus apps — they either wanted an account before I could start, or turned studying into a game I didn't want to play.
+> I'm `[Your name]`, and I built Kade because I kept abandoning focus apps — they either wanted an account before I could start, or turned studying into a game I didn't want to play.
 >
-> Cadence is a calm, offline-first focus timer for students. You can open it and start a session without signing up. Tasks, sessions, and streaks live on your device first; accounts are only there if you want to sync across devices.
+> Kade is a calm, offline-first focus timer for students. You can open it and start a session without signing up. Tasks, sessions, and streaks live on your device first; accounts are only there if you want to sync across devices.
 >
 > A few things I'm genuinely proud of:
 >
@@ -162,7 +162,7 @@ State plainly in the first comment: *"The core app is free forever. Pro is optio
 > - **Real push reminders** at local times — a 4pm nudge and a 6pm recap — not a stream of pings.
 > - **Guest mode**, because a timer shouldn't need your email.
 >
-> It's an installable PWA, so you can add it to your home screen like an app. On iPhone, push notifications need iOS 16.4+ and an installed app — that's an Apple limitation, not a Cadence one.
+> It's an installable PWA, so you can add it to your home screen like an app. On iPhone, push notifications need iOS 16.4+ and an installed app — that's an Apple limitation, not a Kade one.
 >
 > The core app is free. Pro is optional and keeps the lights on.
 >
@@ -181,7 +181,7 @@ State plainly in the first comment: *"The core app is free forever. Pro is optio
 | 5 | Distraction plan + shield | "Nudged back, not nagged" |
 | 6 (GIF) | Start → session → complete | 8–12s loop, no audio |
 
-**Thumbnail (240×240):** the Cadence wordmark on ink-950 with the ember accent. Keep it legible at 48px.
+**Thumbnail (240×240):** the Kade wordmark on ink-950 with the ember accent. Keep it legible at 48px.
 
 **Rules:** no fake metrics, no fake dashboards, no stock photos of people studying. Real screenshots only.
 
@@ -250,14 +250,14 @@ Choose 3:
 
 **LinkedIn**
 
-> I just launched Cadence on Product Hunt — a calm, offline-first focus timer for students.
-> Most focus apps ask for an account before you've done a single minute of work. Cadence doesn't. It's installable, works offline, and sends real reminders at sensible local times.
+> I just launched Kade on Product Hunt — a calm, offline-first focus timer for students.
+> Most focus apps ask for an account before you've done a single minute of work. Kade doesn't. It's installable, works offline, and sends real reminders at sensible local times.
 > The core app is free. If you study, or know someone who does, I'd value your feedback more than an upvote. `[link]`
 
 **Email**
 
-> **Subject:** Cadence is live on Product Hunt
-> Hi `[name]` — Cadence is live today. It's a calm, offline-first focus timer for students. Sign-in is required, and all focus sounds and distraction-planning tools are free during launch. If you have two minutes, I'd love your honest take: `[link]`
+> **Subject:** Kade is live on Product Hunt
+> Hi `[name]` — Kade is live today. It's a calm, offline-first focus timer for students. Sign-in is required, and all focus sounds and distraction-planning tools are free during launch. If you have two minutes, I'd love your honest take: `[link]`
 
 ---
 
@@ -265,15 +265,15 @@ Choose 3:
 
 **"How is this different from Pomofocus / Forest / Notion?"**
 
-> Cadence requires an account, then works offline for focus sessions and personal planning. It adds planning, resume, insights, and real push reminders without turning studying into a game or a dashboard.
+> Kade requires an account, then works offline for focus sessions and personal planning. It adds planning, resume, insights, and real push reminders without turning studying into a game or a dashboard.
 
 **"Does it block apps?"**
 
-> No — a web app can't block other apps at the OS level, and we won't pretend otherwise. Cadence gives you a distraction plan and a focus shield that nudges you back when you leave a session. It's honest about what it can do.
+> No — a web app can't block other apps at the OS level, and we won't pretend otherwise. Kade gives you a distraction plan and a focus shield that nudges you back when you leave a session. It's honest about what it can do.
 
 **"Is it really free?"**
 
-> All Cadence features are free during launch, including the full sound library and distraction planning. An optional Pro subscription is available, but no app feature is gated by it during launch.
+> All Kade features are free during launch, including the full sound library and distraction planning. An optional Pro subscription is available, but no app feature is gated by it during launch.
 
 **"Why does iOS push need an install?"**
 
@@ -285,7 +285,7 @@ Choose 3:
 
 **"Are the classical tracks real recordings?"**
 
-> They're procedurally generated performances of public-domain compositions plus original pieces written for Cadence. We don't bundle copyrighted recordings.
+> They're procedurally generated performances of public-domain compositions plus original pieces written for Kade. We don't bundle copyrighted recordings.
 
 **"What's next?"**
 

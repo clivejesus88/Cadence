@@ -14,8 +14,8 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['cadence.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Cadence — Focus Timer',
-        short_name: 'Cadence',
+        name: 'Kade — Focus Timer',
+        short_name: 'Kade',
         description: 'A calm, offline-first focus timer for students with cloud sync and honest reminders.',
         theme_color: '#0a0d10',
         background_color: '#0a0d10',

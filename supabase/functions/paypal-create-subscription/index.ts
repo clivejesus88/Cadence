@@ -185,7 +185,7 @@ Deno.serve(async (req: Request) => {
   const payload = {
     plan_id: planId,
     application_context: {
-      brand_name: "Cadence",
+      brand_name: "Kade",
       user_action: "SUBSCRIBE_NOW",
       return_url: redirectUrl,
       cancel_url: redirectUrl,

@@ -116,7 +116,7 @@ export function notifySupport() {
     <SessionToast
       id={id}
       icon={LifeBuoyIcon}
-      title="Cadence support"
+      title="Kade support"
       description="Reach us any time at support@cadence.app — we usually reply within a day."
       tone="info" />,
 
@@ -147,7 +147,7 @@ export function notifyUpdateReady(onUpdate: () => void) {
       id={id}
       icon={RefreshCwIcon}
       title="Update ready"
-      description="A new version of Cadence is available."
+      description="A new version of Kade is available."
       tone="ember"
       action={{ label: 'Reload', onClick: () => { toast.dismiss(id); onUpdate(); } }} />,
 
@@ -163,7 +163,7 @@ export function notifyOfflineReady() {
       id={id}
       icon={DownloadCloudIcon}
       title="Ready offline"
-      description="Cadence now works without a connection."
+      description="Kade now works without a connection."
       tone="success" />,
 
 

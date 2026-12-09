@@ -98,11 +98,11 @@ async function main() {
   console.log(`PayPal Mode: ${PAYPAL_MODE}`);
   const token = await getAccessToken();
   console.log("Got access token");
-  const productId = await createProduct(token, "Cadence Pro");
+  const productId = await createProduct(token, "Kade Pro");
   console.log(`Product created: ${productId}`);
-  const monthlyId = await createPlan(token, productId, "Cadence Pro Monthly", "6.99", "MONTH");
+  const monthlyId = await createPlan(token, productId, "Kade Pro Monthly", "6.99", "MONTH");
   console.log(`Monthly plan: ${monthlyId}`);
-  const yearlyId = await createPlan(token, productId, "Cadence Pro Yearly", "47.99", "YEAR");
+  const yearlyId = await createPlan(token, productId, "Kade Pro Yearly", "47.99", "YEAR");
   console.log(`Yearly plan: ${yearlyId}`);
   console.log("\nAdd these to Supabase Edge Function secrets:");
   console.log(`PAYPAL_PLAN_ID_MONTHLY=${monthlyId}`);

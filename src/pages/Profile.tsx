@@ -100,7 +100,7 @@ export function Profile() {
           <div className="min-w-0 flex-1">
             <p className="truncate font-script text-[2.25rem] leading-none text-white">{profile.name || 'Your name'}</p>
             <p className="mt-1 truncate text-xs text-neutral-500">
-              {profile.school || profile.email || 'Cadence member'}
+              {profile.school || profile.email || 'Kade member'}
               {profile.plan === 'pro' ? ' · Pro' : ''}
             </p>
           </div>
@@ -254,7 +254,7 @@ export function Profile() {
             <span className="mt-0.5 block text-ember-200/70">
               {Notification.permission === 'granted'
                 ? 'Re-register this device so scheduled reminders can reach it.'
-                : 'Reminders only arrive when notifications are allowed and Cadence is installed.'}
+                : 'Reminders only arrive when notifications are allowed and Kade is installed.'}
             </span>
           </button>
         )}
@@ -275,11 +275,11 @@ export function Profile() {
       <section className="mt-7 lg:mt-0">
         <div className="mb-3 px-1">
           <h2 className="text-sm font-semibold text-white">Account</h2>
-          <p className="mt-0.5 text-xs text-neutral-500">Your details and Cadence membership</p>
+          <p className="mt-0.5 text-xs text-neutral-500">Your details and Kade membership</p>
         </div>
         <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
           <SettingRow icon={UserRoundIcon} title="Edit profile" description="Update your name, school, email and photo." onClick={() => setEditing(true)} />
-          <SettingRow icon={CreditCardIcon} title="Manage subscription" description={profile.plan === 'pro' ? `Cadence Pro · member since ${profile.memberSince}` : 'View optional Cadence Pro plans'} onClick={() => navigate('/?paywall=1')} />
+          <SettingRow icon={CreditCardIcon} title="Manage subscription" description={profile.plan === 'pro' ? `Kade Pro · member since ${profile.memberSince}` : 'View optional Kade Pro plans'} onClick={() => navigate('/?paywall=1')} />
           <SettingRow icon={BoxIcon} title="Help & support" onClick={notifySupport} />
           <SettingRow icon={LogOutIcon} title="Sign out" onClick={handleSignOut} danger />
         </div>
@@ -290,7 +290,7 @@ export function Profile() {
         <span className="text-neutral-700">·</span>
         <button onClick={() => navigate('/terms')} className="hit-slop transition-colors hover:text-neutral-400">Terms</button>
       </p>
-      <p className="mt-2 text-center text-[11px] text-neutral-600 lg:col-span-2 lg:mt-0">Cadence v1.0 · Made for focused students</p>
+      <p className="mt-2 text-center text-[11px] text-neutral-600 lg:col-span-2 lg:mt-0">Kade v1.0 · Made for focused students</p>
       {editing && <EditProfileSheet profile={profile} onClose={() => setEditing(false)} />}
     </div>;
 }

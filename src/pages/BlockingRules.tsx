@@ -72,7 +72,7 @@ export function BlockingRules() {
       {premiumAccess ?
       <>
         <p className="mt-2 text-sm text-neutral-400">
-          Cadence can't close other apps for you — but it can remind you what you chose to avoid, by app, schedule, or website.
+          Kade can't close other apps for you — but it can remind you what you chose to avoid, by app, schedule, or website.
         </p>
 
         <section className="mt-6 lg:mt-8">

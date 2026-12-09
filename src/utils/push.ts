@@ -39,7 +39,7 @@ async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
 
 async function persistSubscription(sub: PushSubscription, userId: string): Promise<void> {
   if (!isSupabaseConfigured || !supabase) {
-    throw new Error('Push notifications require a configured Cadence account.');
+    throw new Error('Push notifications require a configured Kade account.');
   }
   const json = sub.toJSON();
   const keys = json.keys ?? {};
@@ -77,7 +77,7 @@ export async function enablePush(userId: string): Promise<boolean> {
 
   const registration = await getRegistration();
   if (!registration) {
-    throw new Error('Cadence has not finished installing its notification service worker. Refresh and try again.');
+    throw new Error('Kade has not finished installing its notification service worker. Refresh and try again.');
   }
 
   let sub = await registration.pushManager.getSubscription();

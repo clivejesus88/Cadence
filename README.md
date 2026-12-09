@@ -1,4 +1,4 @@
-# Cadence
+# Kade
 
 A mobile-first focus timer for students — offline-first React PWA with accounts,
 cloud sync, ambient sounds, gamified progress, a distraction plan, and real push
@@ -57,9 +57,9 @@ The branded signup confirmation and password recovery templates are in
 `supabase/templates/confirmation.html` and `supabase/templates/recovery.html`.
 In Supabase Dashboard, open **Authentication → Email Templates**, paste each file's
 HTML into **Confirm signup** and **Reset password**, and use the subjects
-**Confirm your Cadence account** and **Reset your Cadence password**, respectively.
+**Confirm your Kade account** and **Reset your Kade password**, respectively.
 Keep the `{{ .ConfirmationURL }}` placeholders intact. Set the Auth Site URL and
-allowed redirect URLs to the deployed Cadence domain (for example,
+allowed redirect URLs to the deployed Kade domain (for example,
 `https://app.cadencefocus.app`) so email links return users to the app.
 
 | Migration | Purpose |
@@ -109,7 +109,7 @@ RevenueCat migration; new checkout uses RevenueCat.
 
 ## Push notifications (Web Push)
 
-Cadence sends real push reminders via a service worker + Supabase, no third
+Kade sends real push reminders via a service worker + Supabase, no third
 party.
 
 1. **Generate a VAPID keypair** (once):
@@ -149,7 +149,7 @@ deploy.
   (epoch millis).
 - **Guest mode**: browse and use the app without an account. Data is local only
   and is adopted into the account on first sign-in.
-- **Distraction plan**: Cadence cannot close other apps from the browser; the
+- **Distraction plan**: Kade cannot close other apps from the browser; the
   feature is an honest reminder/plan, not a system-level blocker.
 
 ## Avatar artwork attribution

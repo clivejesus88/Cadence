@@ -85,8 +85,8 @@ function ErrorFallback() {
       <p className="font-display text-xl text-white">Something went wrong</p>
       <p className="max-w-xs text-sm text-neutral-400">
         {isOffline
-          ? 'You’re offline. Cadence will reload automatically when your connection returns.'
-          : 'An unexpected error occurred. Your data is safe — try loading Cadence again.'}
+          ? 'You’re offline. Kade will reload automatically when your connection returns.'
+          : 'An unexpected error occurred. Your data is safe — try loading Kade again.'}
       </p>
       {!isOffline && (
         <button

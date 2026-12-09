@@ -111,7 +111,7 @@ export function InstallPrompt() {
       }
     } catch (error) {
       console.error('[pwa] install prompt failed:', error);
-      setInstallError('The install prompt could not be opened. Use your browser menu to install Cadence.');
+      setInstallError('The install prompt could not be opened. Use your browser menu to install Kade.');
       setInstallEvent(null);
     } finally {
       setInstalling(false);
@@ -125,9 +125,9 @@ export function InstallPrompt() {
   return (
     <Modal open={showPrompt} onClose={closePrompt}>
       <ModalHeader
-        eyebrow="Take Cadence with you"
+        eyebrow="Take Kade with you"
         title="Make focus feel at home."
-        subtitle="Install Cadence for a calmer, full-screen space that opens right from your home screen."
+        subtitle="Install Kade for a calmer, full-screen space that opens right from your home screen."
         onClose={closePrompt}
       />
 
@@ -138,14 +138,14 @@ export function InstallPrompt() {
           </div>
           <div>
             <p className="text-sm font-semibold text-white">
-              {installEvent ? 'Ready when you are' : isAppleMobile ? 'Add Cadence to your Home Screen' : 'Install from your browser'}
+              {installEvent ? 'Ready when you are' : isAppleMobile ? 'Add Kade to your Home Screen' : 'Install from your browser'}
             </p>
             <p className="mt-1 text-xs leading-5 text-neutral-400">
               {installEvent
                 ? 'Your browser will ask you to confirm. Nothing installs until you choose Install.'
                 : isAppleMobile
                   ? 'Tap Share in Safari, then choose “Add to Home Screen”.'
-                  : 'Open your browser menu and choose “Install Cadence” or “Add to Home Screen”.'}
+                  : 'Open your browser menu and choose “Install Kade” or “Add to Home Screen”.'}
             </p>
           </div>
         </div>
@@ -159,7 +159,7 @@ export function InstallPrompt() {
           onClick={() => void install()}
           disabled={installing}
           className="w-full rounded-full bg-gradient-to-r from-ember-400 to-ember-600 py-3.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98] disabled:opacity-60">
-          {installing ? 'Opening install options…' : installEvent ? 'Install Cadence' : 'Got it'}
+          {installing ? 'Opening install options…' : installEvent ? 'Install Kade' : 'Got it'}
         </button>
         <button
           type="button"

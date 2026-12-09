@@ -46,10 +46,10 @@ self.addEventListener('push', (event: PushEvent) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'Cadence', body: event.data?.text() ?? '' };
+    data = { title: 'Kade', body: event.data?.text() ?? '' };
   }
 
-  const title = data.title ?? 'Cadence';
+  const title = data.title ?? 'Kade';
   const options: NotificationOptions = {
     body: data.body ?? '',
     tag: data.tag ?? 'cadence',

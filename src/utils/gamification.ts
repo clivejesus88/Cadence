@@ -45,7 +45,7 @@ export interface GamificationStats {
   earnedBadgeCount: number;
 }
 
-const LEVEL_TITLES = ['Novice', 'Focused', 'Consistent', 'Deep Worker', 'Flow Master', 'Flow Sage', 'Cadence Legend'];
+const LEVEL_TITLES = ['Novice', 'Focused', 'Consistent', 'Deep Worker', 'Flow Master', 'Flow Sage', 'Kade Legend'];
 
 // Cumulative XP needed to *reach* a level. Gentle curve so early levels come
 // quickly (dopamine) without the later ones feeling unreachable.

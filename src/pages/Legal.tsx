@@ -34,7 +34,7 @@ export function PrivacyPolicy() {
   return (
     <LegalShell title="Privacy Policy">
       <p>
-        Cadence is a focus timer for students. This policy explains what we collect,
+        Kade is a focus timer for students. This policy explains what we collect,
         why, and the choices you have. Questions? Email{' '}
         <a className="text-ember-400" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
@@ -78,7 +78,7 @@ export function PrivacyPolicy() {
 
       <H>Children</H>
       <p>
-        Cadence is intended for students and is not directed at children under the age
+        Kade is intended for students and is not directed at children under the age
         required by your local law to consent to data processing. If you believe a child
         has provided data, contact us and we will remove it.
       </p>
@@ -95,26 +95,26 @@ export function TermsOfService() {
   return (
     <LegalShell title="Terms of Service">
       <p>
-        These terms govern your use of Cadence. By using the app you agree to them. If
+        These terms govern your use of Kade. By using the app you agree to them. If
         you do not agree, please do not use the app.
       </p>
 
       <H>The service</H>
       <p>
-        Cadence provides focus timers, study tracking, planning tools, and reminders. It
+        Kade provides focus timers, study tracking, planning tools, and reminders. It
         is a productivity aid, not medical or professional advice. You are responsible
         for how you use it.
       </p>
 
       <H>Accounts</H>
       <p>
-        You must create an account to use Cadence. Keep your credentials secure and let
+        You must create an account to use Kade. Keep your credentials secure and let
         us know about any unauthorised use.
       </p>
 
       <H>Subscriptions & billing</H>
       <p>
-        Cadence Pro is a paid subscription billed monthly or yearly through RevenueCat
+        Kade Pro is a paid subscription billed monthly or yearly through RevenueCat
         Web Billing and its payment processor. It renews automatically until cancelled.
         You can manage or cancel through the payment provider; access continues until
         the end of the current period. Prices are shown before purchase. Except where
@@ -130,13 +130,13 @@ export function TermsOfService() {
 
       <H>Availability</H>
       <p>
-        We aim to keep Cadence available but provide it "as is" without warranties.
+        We aim to keep Kade available but provide it "as is" without warranties.
         Features may change or be withdrawn.
       </p>
 
       <H>Limitation of liability</H>
       <p>
-        To the maximum extent permitted by law, Cadence is not liable for indirect or
+        To the maximum extent permitted by law, Kade is not liable for indirect or
         consequential losses arising from your use of the app.
       </p>
 

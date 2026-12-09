@@ -25,7 +25,7 @@ export function UpgradeSheet({ feature, onClose }: UpgradeSheetProps) {
         <CrownIcon className="h-8 w-8 text-white" />
       </div>
 
-      <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-ember-300">Cadence Pro</p>
+      <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-ember-300">Kade Pro</p>
       <h2 className="font-display mt-1.5 text-2xl text-white">{copy?.title}</h2>
       <p className="mx-auto mt-2.5 max-w-[270px] text-sm leading-6 text-neutral-400">{copy?.desc}</p>
 

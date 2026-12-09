@@ -120,7 +120,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05, duration: 0.5, ease: 'easeOut' }}
               className="font-display italic text-4xl tracking-tight text-white sm:text-5xl">
-              Cadence
+              Kade
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -287,7 +287,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
           )}
           {(mode === 'signin' || mode === 'signup') && (
             <p className="mt-5 text-center text-sm text-neutral-500">
-              {mode === 'signin' ? 'New to Cadence?' : 'Already have an account?'}{' '}
+              {mode === 'signin' ? 'New to Kade?' : 'Already have an account?'}{' '}
               <button type="button" onClick={toggleMode} className="hit-slop px-2 py-2 font-semibold text-ember-400 transition-colors hover:text-ember-300 active:text-white">
                 {mode === 'signin' ? 'Create one' : 'Sign in'}
               </button>

@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 import { SharedFocusParticipant, SharedFocusSession, SharedFocusTask } from '../types/sharedFocus';
 
 function getClient() {
-  if (!supabase) throw new Error('Shared focus needs a connected Cadence account.');
+  if (!supabase) throw new Error('Shared focus needs a connected Kade account.');
   return supabase;
 }
 
