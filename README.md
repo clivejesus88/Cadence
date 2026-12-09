@@ -152,12 +152,11 @@ deploy.
 - **Distraction plan**: Kade cannot close other apps from the browser; the
   feature is an honest reminder/plan, not a system-level blocker.
 - **Focus radio**: curated stations are discovered through Radio Browser, with
-  links to each station's directory record and broadcaster site. Radio Browser
-  is a directory, not a stream license; use of a station's feed is subject to
-  that broadcaster's terms. Playback retries stream URLs, switches to local
-  generated audio when streams fail or the device goes offline, and retries
-  live playback after connectivity returns. Browsers may suspend playback when
-  the app is backgrounded. Some stations may include vocals.
+  links to each station's directory record and broadcaster site. The app does
+  not embed third-party station feeds; in-app playback uses locally generated
+  audio. Radio Browser is a directory, not a stream license, and station feeds
+  remain subject to each broadcaster's terms. Browsers may suspend playback
+  when the app is backgrounded. Some stations may include vocals.
 
 ## Avatar artwork attribution
 

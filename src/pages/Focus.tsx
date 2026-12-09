@@ -56,11 +56,8 @@ export function Focus() {
 
   const updateSoundStatus = (status: PlaybackStatus) => {
     const statusText: Record<PlaybackStatus, string | null> = {
-      connecting: 'Connecting to live station…',
-      reconnecting: 'Reconnecting · local backup is playing',
-      playing: null,
-      fallback: 'Stream unavailable · playing local backup',
-      error: 'Stream and backup unavailable · continuing silently'
+      local: 'Local audio · open station link for live radio',
+      error: 'Local audio unavailable in this browser; you can continue silently.'
     };
     setSoundPlaying(status !== 'error');
     setSoundStatusText(statusText[status]);

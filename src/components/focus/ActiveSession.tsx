@@ -147,7 +147,7 @@ export function ActiveSession({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-white">{sound.name}</span>
                 <span className="block text-[11px] text-neutral-500">
-                  {soundStatusText ?? (soundPlaying ? `${sound.provider} · tap to change` : 'Muted · tap to play')}
+                  {soundStatusText ?? (soundPlaying ? 'Local audio · tap to change' : 'Muted · tap to play')}
                 </span>
               </span>
               {soundPlaying &&

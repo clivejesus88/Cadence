@@ -1,4 +1,4 @@
-import { LockIcon } from 'lucide-react';
+import { ExternalLinkIcon, LockIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { focusStations, radioBrowserStationUrl } from '../../data/focusStations';
 import { PlaybackLevel, playbackLevels, soundCategories } from '../../types/sound';
@@ -51,7 +51,7 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
       }
 
       <p className="mb-4 text-[10px] text-neutral-500">
-        Station directory by{' '}
+        Select a listing for the broadcaster link. Station directory by{' '}
         <a href="https://www.radio-browser.info/" target="_blank" rel="noreferrer" className="underline hover:text-neutral-300">
           Radio Browser
         </a>
@@ -103,7 +103,10 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
             <p className="mt-0.5 truncate text-xs text-neutral-400">{selected.description}</p>
             <p className="mt-1 truncate text-[10px] font-medium text-neutral-500">
               <a href={selected.sourceUrl} target="_blank" rel="noreferrer" className="hover:text-neutral-300">
-                {selected.provider} · station
+                <span className="inline-flex items-center gap-1">
+                  Open {selected.provider} live station
+                  <ExternalLinkIcon className="h-3 w-3" />
+                </span>
               </a>
               {' · '}
               <a

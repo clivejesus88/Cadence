@@ -1,7 +1,7 @@
 import { focusStations } from '../data/focusStations';
 import { PlaybackLevel } from '../types/sound';
 
-export type PlaybackStatus = 'connecting' | 'reconnecting' | 'playing' | 'fallback' | 'error';
+export type PlaybackStatus = 'local' | 'error';
 
 type SoundBuilder = (
   ctx: AudioContext,
@@ -313,180 +313,35 @@ export function startSound(
   }
 
   const ctx = getContext();
-  const audio = new Audio();
-  audio.preload = 'none';
-  audio.volume = levelGain[level];
-  let stopped = false;
-  let fallbackStarted = false;
-  let streamPlaying = false;
-  let streamIndex = 0;
-  let attemptId = 0;
-  let connectionTimer = 0;
-  let reconnectTimer = 0;
-  let fallbackOut: GainNode | null = null;
-  let fallbackStop: (() => void) | null = null;
+  const builder = fallbackBuilders[station.fallbackSoundId];
+  if (!ctx || !builder || ctx.state === 'closed') {
+    onStatus('error');
+    return false;
+  }
 
-  const isOnline = () => typeof navigator === 'undefined' || navigator.onLine;
-
-  const clearConnectionTimer = () => {
-    if (connectionTimer) {
-      window.clearTimeout(connectionTimer);
-      connectionTimer = 0;
-    }
-  };
-
-  const clearReconnectTimer = () => {
-    if (reconnectTimer) {
-      window.clearTimeout(reconnectTimer);
-      reconnectTimer = 0;
-    }
-  };
-
-  const stopRemoteStream = () => {
-    attemptId += 1;
-    streamPlaying = false;
-    clearConnectionTimer();
-    audio.onerror = null;
-    audio.onplaying = null;
-    audio.onwaiting = null;
-    audio.pause();
-    audio.removeAttribute('src');
-    audio.load();
-  };
-
-  const stopFallback = () => {
-    fallbackStop?.();
-    fallbackStop = null;
-    fallbackOut?.disconnect();
-    fallbackOut = null;
-    fallbackStarted = false;
-  };
-
-  const scheduleReconnect = () => {
-    if (stopped || !fallbackStarted || !isOnline()) return;
-    clearReconnectTimer();
-    reconnectTimer = window.setTimeout(() => {
-      if (stopped || !fallbackStarted || !isOnline()) return;
-      streamIndex = 0;
-      onStatus('reconnecting');
-      tryNextStream();
-    }, 45000);
-  };
-
-  const startFallback = () => {
-    if (stopped || fallbackStarted) return;
-    fallbackStarted = true;
-    stopRemoteStream();
-    const builder = fallbackBuilders[station.fallbackSoundId];
-    if (!ctx || !builder || ctx.state === 'closed') {
-      onStatus('error');
-      return;
-    }
-    const buildFallback = () => {
-      if (stopped || !fallbackStarted || streamPlaying) return;
-      fallbackOut = ctx.createGain();
-      fallbackOut.gain.value = levelGain[level];
-      fallbackOut.connect(ctx.destination);
-      fallbackStop = builder(ctx, fallbackOut, level);
-      onStatus('fallback');
-    };
-    if (ctx.state === 'suspended') {
-      void ctx.resume().then(buildFallback).catch(() => {
-        if (!stopped && fallbackStarted) onStatus('error');
-      });
-    } else {
-      buildFallback();
-    }
-  };
-
-  const tryNextStream = () => {
-    if (stopped) return;
-    if (!isOnline()) {
-      startFallback();
-      return;
-    }
-    clearConnectionTimer();
-    if (streamIndex >= station.streamUrls.length) {
-      startFallback();
-      if (fallbackStarted) onStatus('fallback');
-      scheduleReconnect();
-      return;
-    }
-
-    const currentIndex = streamIndex++;
-    const currentAttempt = ++attemptId;
-    audio.src = station.streamUrls[currentIndex];
-    audio.onerror = () => {
-      if (!stopped && currentAttempt === attemptId) tryNextStream();
-    };
-    audio.onplaying = () => {
-      if (stopped || currentAttempt !== attemptId) return;
-      clearConnectionTimer();
-      clearReconnectTimer();
-      streamPlaying = true;
-      if (fallbackStarted) stopFallback();
-      onStatus('playing');
-    };
-    audio.onwaiting = () => {
-      clearConnectionTimer();
-      connectionTimer = window.setTimeout(() => {
-        if (!stopped && currentAttempt === attemptId && audio.readyState < 3) {
-          tryNextStream();
-        }
-      }, 12000);
-    };
-    audio.load();
-    connectionTimer = window.setTimeout(() => {
-      if (!stopped && currentAttempt === attemptId && audio.readyState < 3) {
-        tryNextStream();
-      }
-    }, 12000);
-    void audio.play().catch(() => {
-      if (!stopped && currentAttempt === attemptId) tryNextStream();
-    });
-  };
-
-  const handleOffline = () => {
-    if (stopped) return;
-    clearReconnectTimer();
-    stopRemoteStream();
-    startFallback();
-  };
-
-  const handleOnline = () => {
-    if (stopped || !fallbackStarted) return;
-    clearReconnectTimer();
-    streamIndex = 0;
-    onStatus('reconnecting');
-    tryNextStream();
-  };
-
+  const out = ctx.createGain();
+  out.gain.value = levelGain[level];
+  out.connect(ctx.destination);
+  const stop = builder(ctx, out, level);
   active = {
     id,
     stop: () => {
-      stopped = true;
-      clearReconnectTimer();
-      stopRemoteStream();
-      stopFallback();
-      window.removeEventListener('offline', handleOffline);
-      window.removeEventListener('online', handleOnline);
+      stop();
+      out.disconnect();
     },
     setLevel: (nextLevel) => {
-      audio.volume = levelGain[nextLevel];
-      if (fallbackOut && ctx) {
-        fallbackOut.gain.setTargetAtTime(levelGain[nextLevel], ctx.currentTime, 0.12);
-      }
+      out.gain.setTargetAtTime(levelGain[nextLevel], ctx.currentTime, 0.12);
     }
   };
-
-  window.addEventListener('offline', handleOffline);
-  window.addEventListener('online', handleOnline);
-  if (isOnline()) {
-    onStatus('connecting');
-    tryNextStream();
-  } else {
-    startFallback();
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {
+      if (active?.id === id) {
+        stopSound();
+        onStatus('error');
+      }
+    });
   }
+  onStatus('local');
   return true;
 }
 
