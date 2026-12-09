@@ -294,7 +294,7 @@ export function SharedFocus() {
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p>}
 
-        <form onSubmit={createRoom} className="glass-strong mt-7 space-y-6 rounded-3xl p-5 sm:p-7">
+        <form data-tour="shared-room-create" onSubmit={createRoom} className="glass-strong mt-7 space-y-6 rounded-3xl p-5 sm:p-7">
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-neutral-200">Session name</span>
             <input
@@ -341,7 +341,6 @@ export function SharedFocus() {
           </div>
 
           <button
-            data-tour="shared-room-create"
             type="submit"
             disabled={busy}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-ember-400 to-ember-600 py-3.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98] disabled:opacity-60">

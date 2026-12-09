@@ -1,4 +1,5 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -63,7 +64,6 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [spotlight, setSpotlight] = useState<Spotlight | null>(null);
-  const [tooltipSide, setTooltipSide] = useState<'above' | 'below'>('below');
   const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition | null>(null);
   const returnPathRef = useRef('/app/home');
   const autoStartedForRef = useRef<string | null>(null);
@@ -107,15 +107,16 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
     setSpotlight(null);
     setTooltipPosition(null);
     let element: HTMLElement | null = null;
+    let updateFrame: number | null = null;
 
     const updateSpotlight = () => {
       if (!element) return;
       const rect = element.getBoundingClientRect();
       const padding = 8;
-      const left = Math.max(8, rect.left - padding);
-      const top = Math.max(8, rect.top - padding);
-      const right = Math.min(window.innerWidth - 8, rect.right + padding);
-      const bottom = Math.min(window.innerHeight - 8, rect.bottom + padding);
+      const left = Math.max(12, rect.left - padding);
+      const top = Math.max(12, rect.top - padding);
+      const right = Math.min(window.innerWidth - 12, rect.right + padding);
+      const bottom = Math.min(window.innerHeight - 12, rect.bottom + padding);
       if (right <= left || bottom <= top) {
         setSpotlight(null);
         setTooltipPosition(null);
@@ -137,19 +138,35 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
         Math.max(16, left + width / 2 - tooltipWidth / 2)
       );
       setTooltipPosition({ top: tooltipTop, left: tooltipLeft, width: tooltipWidth });
-      setTooltipSide(placeBelow ? 'below' : 'above');
     };
 
+    const scheduleSpotlightUpdate = () => {
+      if (updateFrame !== null) return;
+      updateFrame = window.requestAnimationFrame(() => {
+        updateFrame = null;
+        updateSpotlight();
+      });
+    };
+
+    let cleanupTarget: (() => void) | null = null;
     const findTarget = () => {
       const target = document.querySelector<HTMLElement>(step.target);
       if (!target) return;
 
       element = target;
-      window.addEventListener('resize', updateSpotlight);
-      window.addEventListener('scroll', updateSpotlight, true);
+      window.addEventListener('resize', scheduleSpotlightUpdate);
+      window.addEventListener('scroll', scheduleSpotlightUpdate, true);
+      const resizeObserver = new ResizeObserver(scheduleSpotlightUpdate);
+      resizeObserver.observe(target);
       target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      window.requestAnimationFrame(updateSpotlight);
+      scheduleSpotlightUpdate();
       observer.disconnect();
+
+      cleanupTarget = () => {
+        resizeObserver.disconnect();
+        window.removeEventListener('resize', scheduleSpotlightUpdate);
+        window.removeEventListener('scroll', scheduleSpotlightUpdate, true);
+      };
     };
 
     const observer = new MutationObserver(findTarget);
@@ -163,8 +180,8 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
 
     return () => {
       observer?.disconnect();
-      window.removeEventListener('resize', updateSpotlight);
-      window.removeEventListener('scroll', updateSpotlight, true);
+      cleanupTarget?.();
+      if (updateFrame !== null) window.cancelAnimationFrame(updateFrame);
     };
   }, [location.pathname, navigate, step]);
 
@@ -217,96 +234,123 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeStep, finishTour]);
 
+  const tourOverlay = activeStep !== null && step ? (
+    <>
+      <div aria-hidden="true" className="fixed inset-0 z-[70] bg-transparent" />
+      {spotlight && (
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[71] h-full w-full"
+          viewBox={`0 0 ${window.innerWidth} ${window.innerHeight}`}
+          preserveAspectRatio="none">
+          <defs>
+            <mask id="app-tour-spotlight-mask" maskUnits="userSpaceOnUse">
+              <rect width={window.innerWidth} height={window.innerHeight} fill="white" />
+              <rect
+                x={spotlight.left}
+                y={spotlight.top}
+                width={spotlight.width}
+                height={spotlight.height}
+                rx="18"
+                fill="black" />
+            </mask>
+          </defs>
+          <rect
+            width={window.innerWidth}
+            height={window.innerHeight}
+            fill="rgba(4,6,9,0.78)"
+            mask="url(#app-tour-spotlight-mask)" />
+          <rect
+            x={spotlight.left}
+            y={spotlight.top}
+            width={spotlight.width}
+            height={spotlight.height}
+            rx="18"
+            fill="none"
+            stroke="#fdba74"
+            strokeWidth="2"
+            className="drop-shadow-[0_0_12px_rgba(251,146,60,0.65)]" />
+        </svg>
+      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.section
+          key={activeStep}
+          ref={tooltipRef}
+          data-tour-step={activeStep}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="app-tour-title"
+          initial={{ opacity: 0, y: 10, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.985 }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}
+          onAnimationComplete={() => {
+            if (tooltipRef.current?.dataset.tourStep === String(activeStep)) {
+              tooltipRef.current.querySelector<HTMLButtonElement>('button')?.focus();
+            }
+          }}
+          className="fixed z-[72] max-h-[min(24rem,calc(100dvh-2rem))] overflow-y-auto rounded-[26px] border border-white/10 bg-[#151a20]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-6"
+          style={tooltipPosition ?? {
+            top: 'calc(50% - 8rem)',
+            left: 'max(1rem, calc((100vw - 22.5rem) / 2))',
+            width: 'min(22.5rem, calc(100vw - 2rem))'
+          }}>
+          <div aria-hidden="true" className="absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-ember-400/80 to-transparent" />
+          <div className="flex items-center justify-between gap-4">
+            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-ember-400 shadow-[0_0_10px_rgba(251,146,60,0.8)]" />
+              Kade tour
+            </p>
+            <p className="text-xs tabular-nums text-neutral-500">
+              {String(activeStep + 1).padStart(2, '0')} <span className="text-neutral-700">/</span> {String(tourSteps.length).padStart(2, '0')}
+            </p>
+          </div>
+          <div aria-hidden="true" className="mt-3 flex gap-1">
+            {tourSteps.map((tourStep, index) => (
+              <span
+                key={tourStep.path}
+                className={`h-1 flex-1 rounded-full transition-colors ${
+                  index <= activeStep ? 'bg-ember-400' : 'bg-white/10'
+                }`} />
+            ))}
+          </div>
+          <h2 id="app-tour-title" className="mt-4 font-display text-[22px] leading-tight text-white">
+            {step.title}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-neutral-300">{step.description}</p>
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+            <button
+              type="button"
+              onClick={finishTour}
+              className="rounded-full px-2 py-2 text-xs font-medium text-neutral-400 transition-colors hover:text-white">
+              Skip tour
+            </button>
+            <div className="flex gap-2">
+              {activeStep > 0 && (
+                <button
+                  type="button"
+                  onClick={previousStep}
+                  className="rounded-full border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]">
+                  Back
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={nextStep}
+                className="rounded-full bg-gradient-to-r from-ember-300 to-ember-500 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_6px_20px_rgba(249,115,22,0.18)] transition-transform active:scale-[0.98]">
+                {activeStep === tourSteps.length - 1 ? 'Finish tour' : 'Continue'}
+              </button>
+            </div>
+          </div>
+        </motion.section>
+      </AnimatePresence>
+    </>
+  ) : null;
+
   return (
     <AppTourContext.Provider value={{ startAppTour, isTourActive: activeStep !== null }}>
       {children}
-      {activeStep !== null && (
-        <>
-          <div aria-hidden="true" className="fixed inset-0 z-[70]" />
-          {spotlight && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none fixed z-[71] rounded-[22px] border border-ember-300/90 shadow-[0_0_0_9999px_rgba(4,6,9,0.78)] transition-[top,left,width,height] duration-300"
-              style={spotlight}
-            />
-          )}
-        </>
-      )}
-      <AnimatePresence mode="wait" initial={false}>
-        {activeStep !== null && step && (
-            <motion.section
-              key={activeStep}
-              ref={tooltipRef}
-              data-tour-step={activeStep}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="app-tour-title"
-              initial={{ opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.985 }}
-              transition={{ duration: 0.24, ease: 'easeOut' }}
-              onAnimationComplete={() => {
-                if (tooltipRef.current?.dataset.tourStep === String(activeStep)) {
-                  tooltipRef.current.querySelector<HTMLButtonElement>('button')?.focus();
-                }
-              }}
-              className="fixed z-[72] max-h-[min(22rem,calc(100dvh-2rem))] overflow-y-auto rounded-[26px] border border-white/10 bg-[#151a20]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-6"
-              style={tooltipPosition ?? {
-                top: 'calc(50% - 8rem)',
-                left: 'max(1rem, calc((100vw - 22.5rem) / 2))',
-                width: 'min(22.5rem, calc(100vw - 2rem))'
-              }}
-            >
-              <div
-                aria-hidden="true"
-                className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-white/10 bg-[#151a20] ${
-                  tooltipSide === 'below'
-                    ? '-top-1.5 border-l border-t'
-                    : '-bottom-1.5 border-b border-r'
-                }`}
-              />
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
-                  A quick tour
-                </p>
-                <p className="text-xs tabular-nums text-neutral-500">
-                  {activeStep + 1} <span className="text-neutral-700">/</span> {tourSteps.length}
-                </p>
-              </div>
-              <h2 id="app-tour-title" className="mt-2 font-display text-xl text-white">
-                {step.title}
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-neutral-300">{step.description}</p>
-              <div className="mt-5 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={finishTour}
-                  className="rounded-full px-3 py-2 text-sm font-medium text-neutral-400 transition-colors hover:text-white"
-                >
-                  Skip for now
-                </button>
-                <div className="flex gap-2">
-                  {activeStep > 0 && (
-                    <button
-                      type="button"
-                      onClick={previousStep}
-                      className="rounded-full border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]"
-                    >
-                      Back
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={nextStep}
-                    className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98]"
-                  >
-                    {activeStep === tourSteps.length - 1 ? 'Finish tour' : 'Next'}
-                  </button>
-                </div>
-              </div>
-            </motion.section>
-        )}
-      </AnimatePresence>
+      {tourOverlay && createPortal(tourOverlay, document.body)}
     </AppTourContext.Provider>
   );
 }
