@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon, RotateCcwIcon, ShieldCheckIcon, UsersRoundIcon, XIcon } from 'lucide-react';
-import { focusStations } from '../../data/focusStations';
+import { focusSounds } from '../../data/focusSounds';
 import { PlaybackLevel } from '../../types/sound';
 import { useSettings } from '../../contexts/SettingsContext';
 import { Task } from '../../types/task';
@@ -49,7 +49,7 @@ export function SessionSetup({
   const { profile } = useSettings();
   const premiumAccess = hasPremiumAccess(profile);
   const [soundOpen, setSoundOpen] = useState(false);
-  const selectedSound = focusStations.find((s) => s.id === soundId) ?? focusStations[0];
+  const selectedSound = focusSounds.find((s) => s.id === soundId) ?? focusSounds[0];
   const SelectedSoundIcon = selectedSound.icon;
   const selectedSoundLocked = selectedSound.premium && !premiumAccess;
   return (
@@ -136,7 +136,7 @@ export function SessionSetup({
             <div className="flex items-center gap-2">
               <p className="truncate text-sm font-semibold text-white">{selectedSound.name}</p>
             </div>
-            <p className="mt-0.5 truncate text-xs text-neutral-400">{selectedSound.provider} · live radio</p>
+            <p className="mt-0.5 truncate text-xs text-neutral-400">{selectedSound.description}</p>
           </div>
           <span className="flex-shrink-0" style={{ color: selectedSound.accent }}>
             <Equalizer active={!selectedSoundLocked} />

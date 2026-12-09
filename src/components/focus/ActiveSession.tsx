@@ -6,7 +6,7 @@ import { CircularTimer } from '../CircularTimer';
 import { TickRing } from './TickRing';
 import { SoundPalette, Equalizer } from './SoundPalette';
 import { Modal, ModalHeader } from '../ui/Modal';
-import { focusStations } from '../../data/focusStations';
+import { focusSounds } from '../../data/focusSounds';
 import { formatCountdown } from '../../utils/time';
 import { FeatureKey } from '../../utils/premium';
 import { Task } from '../../types/task';
@@ -58,7 +58,7 @@ export function ActiveSession({
   const endLocked = strictMode && sessionType === 'focus' && !isOvertime;
   const displaySeconds = isOvertime ? elapsedSeconds - targetSeconds : Math.max(0, targetSeconds - elapsedSeconds);
   const progress = targetSeconds > 0 ? Math.min(1, elapsedSeconds / targetSeconds) : 0;
-  const sound = focusStations.find((s) => s.id === soundId) ?? focusStations[0];
+  const sound = focusSounds.find((s) => s.id === soundId) ?? focusSounds[0];
   const SoundIcon = sound.icon;
   const isBreathing = sessionType === 'focus' && !isPaused;
 
@@ -147,7 +147,7 @@ export function ActiveSession({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-white">{sound.name}</span>
                 <span className="block text-[11px] text-neutral-500">
-                  {soundStatusText ?? (soundPlaying ? 'Local audio · tap to change' : 'Muted · tap to play')}
+                  {soundStatusText ?? (soundPlaying ? 'Generated audio · tap to change' : 'Muted · tap to play')}
                 </span>
               </span>
               {soundPlaying &&
@@ -178,7 +178,7 @@ export function ActiveSession({
       <Modal open={showSounds} onClose={() => setShowSounds(false)} variant="sheet">
           <ModalHeader
           eyebrow="Session audio"
-          title="Radio stations"
+          title="Generated sounds"
           onClose={() => setShowSounds(false)} />
 
           <div className="modal-divider my-4 h-px" />

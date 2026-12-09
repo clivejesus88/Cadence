@@ -7,7 +7,7 @@ import { ActiveSession } from '../components/focus/ActiveSession';
 import { SessionComplete } from '../components/focus/SessionComplete';
 import { FocusShield } from '../components/focus/FocusShield';
 import { UpgradeSheet } from '../components/premium/UpgradeSheet';
-import { focusStations } from '../data/focusStations';
+import { focusSounds } from '../data/focusSounds';
 import { PlaybackLevel } from '../types/sound';
 import { PlaybackStatus, setSoundLevel, startSound, stopSound } from '../utils/audio';
 import { hasPremiumAccess, FeatureKey } from '../utils/premium';
@@ -36,7 +36,7 @@ export function Focus() {
   const [durationMinutes, setDurationMinutes] = useState(preferences.defaultDuration);
   const [targetSeconds, setTargetSeconds] = useState(preferences.defaultDuration * 60);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [soundId, setSoundId] = useState(focusStations[0].id);
+  const [soundId, setSoundId] = useState(focusSounds[0].id);
   const [playbackLevel, setPlaybackLevel] = useState<PlaybackLevel>('medium');
   const [soundPlaying, setSoundPlaying] = useState(false);
   const [soundStatusText, setSoundStatusText] = useState<string | null>(null);
@@ -56,8 +56,8 @@ export function Focus() {
 
   const updateSoundStatus = (status: PlaybackStatus) => {
     const statusText: Record<PlaybackStatus, string | null> = {
-      local: 'Local audio · open station link for live radio',
-      error: 'Local audio unavailable in this browser; you can continue silently.'
+      generated: 'Generated audio · tap to change',
+      error: 'Generated audio unavailable in this browser; you can continue silently.'
     };
     setSoundPlaying(status !== 'error');
     setSoundStatusText(statusText[status]);

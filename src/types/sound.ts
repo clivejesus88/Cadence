@@ -8,7 +8,7 @@ export interface SoundCategory {
   label: string;
 }
 
-export interface FocusStation {
+export interface FocusSound {
   id: string;
   name: string;
   description: string;
@@ -16,10 +16,7 @@ export interface FocusStation {
   premium: boolean;
   category: SoundCategoryId;
   accent: string;
-  provider: string;
-  sourceUrl: string;
-  radioBrowserId: string;
-  fallbackSoundId: string;
+  generator: string;
   tag?: string;
 }
 

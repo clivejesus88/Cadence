@@ -10,6 +10,7 @@ import type { BlockingRule } from '../types/blocklist';
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/g;
 const BIDI_CHARS = /[\u202A-\u202E\u2066-\u2069]/g;
+// eslint-disable-next-line no-control-regex
 const HAS_CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F]/;
 const HAS_BIDI_CHARS = /[\u202A-\u202E\u2066-\u2069]/;
 

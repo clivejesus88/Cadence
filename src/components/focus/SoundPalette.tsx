@@ -1,6 +1,6 @@
-import { ExternalLinkIcon, LockIcon } from 'lucide-react';
+import { LockIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { focusStations, radioBrowserStationUrl } from '../../data/focusStations';
+import { focusSounds } from '../../data/focusSounds';
 import { PlaybackLevel, playbackLevels, soundCategories } from '../../types/sound';
 import { FeatureKey } from '../../utils/premium';
 
@@ -34,28 +34,24 @@ export function Equalizer({ active, className = '' }: {active: boolean;className
 }
 
 export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePlaybackLevel, onUpgrade, hasPremiumAccess, hideHeader, hideSelected }: SoundPaletteProps) {
-  const selected = focusStations.find((s) => s.id === soundId) ?? focusStations[0];
+  const selected = focusSounds.find((s) => s.id === soundId) ?? focusSounds[0];
   const SelectedIcon = selected.icon;
   const selectedLocked = selected.premium && !hasPremiumAccess;
-  const freeCount = focusStations.filter((s) => !s.premium).length;
+  const freeCount = focusSounds.filter((s) => !s.premium).length;
 
   return (
     <div className={hideHeader ? 'pt-4' : 'mt-8'}>
       {!hideHeader &&
       <div className="mb-3 flex items-end justify-between">
-        <p className="text-sm font-semibold text-white">Radio Stations</p>
+        <p className="text-sm font-semibold text-white">Generated soundscapes</p>
         <span className="text-[11px] font-medium text-neutral-500">
-          {hasPremiumAccess ? 'Live radio · local backups ready' : `${freeCount} free stations`}
+          {hasPremiumAccess ? 'Created in your browser' : `${freeCount} free sounds`}
         </span>
       </div>
       }
 
       <p className="mb-4 text-[10px] text-neutral-500">
-        Select a listing for the broadcaster link. Station directory by{' '}
-        <a href="https://www.radio-browser.info/" target="_blank" rel="noreferrer" className="underline hover:text-neutral-300">
-          Radio Browser
-        </a>
-        . Stream terms are set by each broadcaster.
+        Audio is generated locally with the Web Audio API. No radio streams or external audio files.
       </p>
 
       <div className="mb-5">
@@ -102,20 +98,7 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
             </div>
             <p className="mt-0.5 truncate text-xs text-neutral-400">{selected.description}</p>
             <p className="mt-1 truncate text-[10px] font-medium text-neutral-500">
-              <a href={selected.sourceUrl} target="_blank" rel="noreferrer" className="hover:text-neutral-300">
-                <span className="inline-flex items-center gap-1">
-                  Open {selected.provider} live station
-                  <ExternalLinkIcon className="h-3 w-3" />
-                </span>
-              </a>
-              {' · '}
-              <a
-                href={radioBrowserStationUrl(selected.radioBrowserId)}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-neutral-300">
-                directory record
-              </a>
+              Generated locally
             </p>
             {selected.tag &&
             <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-neutral-400">
@@ -132,7 +115,7 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
 
       {/* Grouped palette */}
       {soundCategories.map((cat, catIndex) => {
-        const sounds = focusStations.filter((s) => s.category === cat.id);
+        const sounds = focusSounds.filter((s) => s.category === cat.id);
         return (
           <div key={cat.id} className={catIndex === 0 ? '' : 'mt-6'}>
             <div className="mb-2.5 flex items-center gap-2">
@@ -200,7 +183,7 @@ export function SoundPalette({ soundId, onChangeSound, playbackLevel, onChangePl
                       {locked ? 'Pro sound' : s.description}
                     </p>
                     <p className={`relative mt-1 truncate text-[10px] font-medium ${locked ? 'text-neutral-600' : 'text-neutral-500'}`}>
-                      {s.provider}
+                      Generated locally
                     </p>
                     {!locked && s.tag &&
                     <p className="relative mt-1 truncate text-[10px] font-medium text-neutral-500">

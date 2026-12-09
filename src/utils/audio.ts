@@ -1,7 +1,7 @@
-import { focusStations } from '../data/focusStations';
+import { focusSounds } from '../data/focusSounds';
 import { PlaybackLevel } from '../types/sound';
 
-export type PlaybackStatus = 'local' | 'error';
+export type PlaybackStatus = 'generated' | 'error';
 
 type SoundBuilder = (
   ctx: AudioContext,
@@ -285,7 +285,7 @@ function musicStation(
   return stopLoop;
 }
 
-const fallbackBuilders: Record<string, SoundBuilder> = {
+const soundBuilders: Record<string, SoundBuilder> = {
   'deep-focus': (ctx, out) => startNoise(ctx, out, 'brown'),
   'study-flow': (ctx, out, intensity) => musicStation(ctx, out, intensity, 'study'),
   'nature-quiet': (ctx, out) => startNoise(ctx, out, 'rain'),
@@ -306,14 +306,14 @@ export function startSound(
   onStatus: (status: PlaybackStatus) => void = () => undefined
 ): boolean {
   stopSound();
-  const station = focusStations.find((item) => item.id === id);
-  if (!station) {
+  const sound = focusSounds.find((item) => item.id === id);
+  if (!sound) {
     onStatus('error');
     return false;
   }
 
   const ctx = getContext();
-  const builder = fallbackBuilders[station.fallbackSoundId];
+  const builder = soundBuilders[sound.generator];
   if (!ctx || !builder || ctx.state === 'closed') {
     onStatus('error');
     return false;
@@ -341,7 +341,7 @@ export function startSound(
       }
     });
   }
-  onStatus('local');
+  onStatus('generated');
   return true;
 }
 
