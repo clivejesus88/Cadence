@@ -90,6 +90,33 @@ a,
     scroll-behavior: auto !important;
   }
 }
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.035) 20%,
+    rgba(255, 255, 255, 0.095) 45%,
+    rgba(255, 255, 255, 0.035) 70%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background-position: 50% 0;
+  }
+}
 .font-display {
   font-family: 'Fraunces', serif;
 }

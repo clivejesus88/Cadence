@@ -146,6 +146,7 @@ export function Home() {
       </header>
 
       <button
+        data-tour="home-focus"
         onClick={() => navigate('/app/focus')}
         aria-label={`Start a ${preferences.defaultDuration}-minute focus session`}
         className="group relative mt-6 w-full overflow-hidden rounded-[28px] border border-white/[0.08] bg-[linear-gradient(180deg,rgba(22,27,31,0.92),rgba(13,15,18,0.96))] p-5 text-left shadow-[0_18px_42px_-28px_rgba(0,0,0,0.95)] transition-all hover:border-white/[0.12] active:scale-[0.99] lg:col-span-2 lg:mt-0 lg:p-6">

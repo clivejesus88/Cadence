@@ -8,6 +8,7 @@ import { AppDataProvider } from './contexts/AppDataContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { RequireAuth } from './components/auth/RequireAuth';
 import { AppLayout } from './components/layout/AppLayout';
+import { AppTourProvider } from './components/onboarding/AppTour';
 import { FullPageSkeleton, PageSkeleton } from './components/ui/LoadingSkeleton';
 
 const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
@@ -138,7 +139,9 @@ export function App() {
                   path="/app"
                   element={
                     <RequireAuth>
-                      <AppLayout />
+                      <AppTourProvider>
+                        <AppLayout />
+                      </AppTourProvider>
                     </RequireAuth>
                   }>
                   <Route index element={<Navigate to="home" replace />} />

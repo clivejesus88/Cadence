@@ -91,6 +91,7 @@ export function Planner() {
           <h1 className="page-title mt-1 text-white">Planner</h1>
         </div>
         <button
+          data-tour="planner-add-task"
           onClick={() => setShowAdd(true)}
           aria-label="Add task"
           className="glass-inset flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 active:scale-95">

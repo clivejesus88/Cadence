@@ -81,7 +81,7 @@ export function SessionSetup({
         </div>
       }
 
-      <div className="mt-7 flex flex-col items-center">
+      <div data-tour="focus-duration" className="mt-7 flex flex-col items-center">
         <DurationDial value={durationMinutes} onChange={onChangeDuration} />
         <p className="mt-3 text-xs text-neutral-500">Drag the ring to set your time</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">

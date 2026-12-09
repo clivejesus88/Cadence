@@ -13,7 +13,7 @@ import { Avatar } from '../components/profile/Avatar';
 import { avatarPresets, presetAvatarValue } from '../data/avatars';
 import { updateProfile as persistProfile } from '../db/repo';
 import { scheduleSync } from '../db/sync';
-import { hasChosenAvatar, markAvatarChosen } from '../utils/onboarding';
+import { hasChosenAvatar, markAppTourPending, markAvatarChosen } from '../utils/onboarding';
 import { sanitizeText } from '../utils/sanitize';
 
 const HERO_IMAGE_URL = "/2db10ed4-907b-405f-a887-1dfb58489242.jpg";
@@ -93,6 +93,7 @@ export function OnboardingFlow() {
     try {
       await persistProfile({ name, avatarUrl: selectedAvatar });
       scheduleSync();
+      markAppTourPending(user.id);
       markAvatarChosen(user.id);
       navigate(destination, { replace: true });
     } catch (error) {

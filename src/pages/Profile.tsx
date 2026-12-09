@@ -1,6 +1,6 @@
 
 import { useNavigate } from "react-router-dom";
-import { ChevronDownIcon, ChevronLeftIcon, FlameIcon, ListChecksIcon, TimerIcon, CoffeeIcon, PlayIcon, BellIcon, MailIcon, ShieldCheckIcon, CalendarClockIcon, LockIcon, CreditCardIcon, UserRoundIcon, LogOutIcon, BoxIcon, TargetIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon, FlameIcon, ListChecksIcon, TimerIcon, CoffeeIcon, PlayIcon, BellIcon, MailIcon, ShieldCheckIcon, CalendarClockIcon, LockIcon, CreditCardIcon, UserRoundIcon, LogOutIcon, BoxIcon, TargetIcon, CompassIcon } from "lucide-react";
 import { useAppData } from "../contexts/AppDataContext";
 import { useSettings } from "../contexts/SettingsContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -14,12 +14,14 @@ import { EditProfileSheet } from "../components/profile/EditProfileSheet";
 import { Avatar } from "../components/profile/Avatar";
 import { BadgeGrid } from "../components/gamified/BadgeGrid";
 import { levelFromXp } from "../utils/gamification";
+import { useAppTour } from "../components/onboarding/AppTourContext";
 import { useState } from "react";
 const durationOptions = [15, 25, 50, 90];
 const breakOptions = [5, 10, 15];
 const goalOptions = [30, 60, 90, 120];
 export function Profile() {
   const navigate = useNavigate();
+  const { startAppTour } = useAppTour();
   const { signOut, user } = useAuth();
   const {
     currentStreak,
@@ -182,7 +184,7 @@ export function Profile() {
         </div>
       </section>
 
-      <section className="mt-7 lg:mt-0">
+      <section data-tour="profile-focus-settings" className="mt-7 lg:mt-0">
         <div className="mb-3 px-1">
           <h2 className="text-sm font-semibold text-white">Focus preferences</h2>
           <p className="mt-0.5 text-xs text-neutral-500">Shape your sessions around you</p>
@@ -280,6 +282,7 @@ export function Profile() {
         <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
           <SettingRow icon={UserRoundIcon} title="Edit profile" description="Update your name, school, email and photo." onClick={() => setEditing(true)} />
           <SettingRow icon={CreditCardIcon} title="Manage subscription" description={profile.plan === 'pro' ? `Kade Pro · member since ${profile.memberSince}` : 'View optional Kade Pro plans'} onClick={() => navigate('/?paywall=1')} />
+          <SettingRow icon={CompassIcon} title="Take the app tour" description="See how the main features fit together." onClick={startAppTour} />
           <SettingRow icon={BoxIcon} title="Help & support" onClick={notifySupport} />
           <SettingRow icon={LogOutIcon} title="Sign out" onClick={handleSignOut} danger />
         </div>

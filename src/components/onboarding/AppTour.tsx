@@ -1,0 +1,290 @@
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { consumePendingAppTour, hasCompletedAppTour, markAppTourCompleted } from '../../utils/onboarding';
+import { AppTourContext } from './AppTourContext';
+
+const tourSteps = [
+  {
+    path: '/app/home',
+    target: '[data-tour="home-focus"]',
+    title: 'Your daily focus, at a glance',
+    description: 'Check your progress here, then jump straight into a focus session when you’re ready.'
+  },
+  {
+    path: '/app/planner',
+    target: '[data-tour="planner-add-task"]',
+    title: 'Make a simple plan',
+    description: 'Add tasks, set due dates, and estimate how many focus blocks each one needs.'
+  },
+  {
+    path: '/app/focus',
+    target: '[data-tour="focus-duration"]',
+    title: 'Start a focus session',
+    description: 'Choose a duration, then start focusing. You can pause, take a break, or resume later.'
+  },
+  {
+    path: '/app/insights',
+    target: '[data-tour="insights-chart"]',
+    title: 'Notice your progress',
+    description: 'Your sessions build a picture of your focus habits, streaks, and best study rhythms.'
+  },
+  {
+    path: '/app/profile',
+    target: '[data-tour="profile-focus-settings"]',
+    title: 'Make Kade work for you',
+    description: 'Adjust session length, breaks, reminders, and focus settings. Replay this tour any time from Settings.'
+  }
+];
+
+interface Spotlight {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+interface TooltipPosition {
+  top: number;
+  left: number;
+  width: number;
+}
+
+export function AppTourProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [spotlight, setSpotlight] = useState<Spotlight | null>(null);
+  const [tooltipSide, setTooltipSide] = useState<'above' | 'below'>('below');
+  const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition | null>(null);
+  const returnPathRef = useRef('/app/home');
+  const autoStartedForRef = useRef<string | null>(null);
+  const tooltipRef = useRef<HTMLElement>(null);
+
+  const beginTour = useCallback((returnPath: string) => {
+    returnPathRef.current = returnPath;
+    setSpotlight(null);
+    setTooltipPosition(null);
+    setActiveStep(0);
+    navigate(tourSteps[0].path, { replace: true });
+  }, [navigate]);
+
+  const startAppTour = useCallback(() => {
+    if (!user) return;
+    beginTour(`${location.pathname}${location.search}`);
+  }, [beginTour, location.pathname, location.search, user]);
+
+  useEffect(() => {
+    if (!user) {
+      autoStartedForRef.current = null;
+      return;
+    }
+    if (autoStartedForRef.current === user.id) return;
+    autoStartedForRef.current = user.id;
+    const pending = consumePendingAppTour(user.id);
+    if (pending && !hasCompletedAppTour(user.id)) {
+      beginTour(`${location.pathname}${location.search}`);
+    }
+  }, [beginTour, location.pathname, location.search, user]);
+
+  const step = activeStep === null ? null : tourSteps[activeStep];
+
+  useEffect(() => {
+    if (!step) {
+      setSpotlight(null);
+      setTooltipPosition(null);
+      return;
+    }
+    setSpotlight(null);
+    setTooltipPosition(null);
+    if (location.pathname !== step.path) {
+      navigate(step.path, { replace: true });
+      return;
+    }
+
+    let attempts = 0;
+    let interval: number | undefined;
+    let element: HTMLElement | null = null;
+
+    const updateSpotlight = () => {
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      const padding = 8;
+      const left = Math.max(8, rect.left - padding);
+      const top = Math.max(8, rect.top - padding);
+      const width = Math.min(window.innerWidth - left - 8, rect.width + padding * 2);
+      const height = Math.min(window.innerHeight - top - 8, rect.height + padding * 2);
+      setSpotlight({ top, left, width, height });
+
+      const tooltipWidth = Math.min(360, window.innerWidth - 32);
+      const tooltipHeight = tooltipRef.current?.getBoundingClientRect().height ?? 220;
+      const placeBelow = window.innerHeight - rect.bottom >= tooltipHeight + 24 || rect.top < tooltipHeight + 24;
+      const tooltipTop = placeBelow
+        ? Math.min(window.innerHeight - tooltipHeight - 16, rect.bottom + 14)
+        : Math.max(16, rect.top - tooltipHeight - 14);
+      const tooltipLeft = Math.min(
+        window.innerWidth - tooltipWidth - 16,
+        Math.max(16, rect.left + rect.width / 2 - tooltipWidth / 2)
+      );
+      setTooltipPosition({ top: tooltipTop, left: tooltipLeft, width: tooltipWidth });
+      setTooltipSide(placeBelow ? 'below' : 'above');
+    };
+
+    const findTarget = () => {
+      const target = document.querySelector<HTMLElement>(step.target);
+      if (!target) {
+        attempts += 1;
+        if (attempts >= 60 && interval !== undefined) window.clearInterval(interval);
+        return;
+      }
+
+      element = target;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      updateSpotlight();
+      if (interval !== undefined) window.clearInterval(interval);
+      window.addEventListener('resize', updateSpotlight);
+      window.addEventListener('scroll', updateSpotlight, true);
+    };
+
+    findTarget();
+    if (!element) interval = window.setInterval(findTarget, 100);
+
+    return () => {
+      if (interval !== undefined) window.clearInterval(interval);
+      window.removeEventListener('resize', updateSpotlight);
+      window.removeEventListener('scroll', updateSpotlight, true);
+    };
+  }, [location.pathname, navigate, step]);
+
+  const finishTour = useCallback(() => {
+    if (user) markAppTourCompleted(user.id);
+    setActiveStep(null);
+    setSpotlight(null);
+    setTooltipPosition(null);
+    navigate(returnPathRef.current, { replace: true });
+  }, [navigate, user]);
+
+  const nextStep = () => {
+    if (activeStep === null) return;
+    if (activeStep === tourSteps.length - 1) {
+      finishTour();
+    } else {
+      setSpotlight(null);
+      setActiveStep(activeStep + 1);
+    }
+  };
+
+  const previousStep = () => {
+    if (activeStep === null || activeStep === 0) return;
+    setSpotlight(null);
+    setTooltipPosition(null);
+    setActiveStep(activeStep - 1);
+  };
+
+  useEffect(() => {
+    if (activeStep !== null) {
+      tooltipRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    }
+  }, [activeStep]);
+
+  useEffect(() => {
+    if (activeStep === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') finishTour();
+      if (event.key === 'Tab' && tooltipRef.current) {
+        const buttons = tooltipRef.current.querySelectorAll<HTMLButtonElement>('button');
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeStep, finishTour]);
+
+  return (
+    <AppTourContext.Provider value={{ startAppTour }}>
+      {children}
+      {activeStep !== null && step && (
+        <>
+          <div aria-hidden="true" className="fixed inset-0 z-[70]" />
+          {spotlight && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed z-[71] rounded-[22px] border border-ember-300/90 shadow-[0_0_0_9999px_rgba(4,6,9,0.78)] transition-[top,left,width,height] duration-300"
+              style={spotlight}
+            />
+          )}
+          <section
+            ref={tooltipRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="app-tour-title"
+            className="fixed z-[72] max-h-[min(22rem,calc(100dvh-2rem))] overflow-y-auto rounded-[26px] border border-white/10 bg-[#151a20]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-[top,left] duration-300 sm:p-6"
+            style={tooltipPosition ?? {
+              top: '50%',
+              left: '50%',
+              width: 'min(22.5rem, calc(100vw - 2rem))',
+              transform: 'translate(-50%, -50%)'
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-white/10 bg-[#151a20] ${
+                tooltipSide === 'below'
+                  ? '-top-1.5 border-l border-t'
+                  : '-bottom-1.5 border-b border-r'
+              }`}
+            />
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
+                Kade tour
+              </p>
+              <p className="text-xs tabular-nums text-neutral-500">
+                {activeStep + 1} <span className="text-neutral-700">/</span> {tourSteps.length}
+              </p>
+            </div>
+            <h2 id="app-tour-title" className="mt-2 font-display text-xl text-white">
+              {step.title}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-neutral-300">{step.description}</p>
+            <div className="mt-5 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={finishTour}
+                className="rounded-full px-3 py-2 text-sm font-medium text-neutral-400 transition-colors hover:text-white"
+              >
+                Skip tour
+              </button>
+              <div className="flex gap-2">
+                {activeStep > 0 && (
+                  <button
+                    type="button"
+                    onClick={previousStep}
+                    className="rounded-full border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]"
+                  >
+                    Back
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98]"
+                >
+                  {activeStep === tourSteps.length - 1 ? 'Done' : 'Next'}
+                </button>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+    </AppTourContext.Provider>
+  );
+}
