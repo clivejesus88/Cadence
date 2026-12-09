@@ -25,6 +25,12 @@ const tourSteps = [
     description: 'Pick a length that feels manageable and press Start Focusing. Take a break when you need one; your progress can be resumed.'
   },
   {
+    path: '/app/shared',
+    target: '[data-tour="shared-room-create"]',
+    title: 'Focus alongside someone',
+    description: 'Choose a session length and a few tasks, then create a private room. Share its invite link so a friend can join the same focus session.'
+  },
+  {
     path: '/app/insights',
     target: '[data-tour="insights-chart"]',
     title: 'Notice what’s working',
@@ -98,9 +104,10 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    let attempts = 0;
-    let interval: number | undefined;
+    setSpotlight(null);
+    setTooltipPosition(null);
     let element: HTMLElement | null = null;
+    let observer: MutationObserver | undefined;
 
     const updateSpotlight = () => {
       if (!element) return;
@@ -128,25 +135,27 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
 
     const findTarget = () => {
       const target = document.querySelector<HTMLElement>(step.target);
-      if (!target) {
-        attempts += 1;
-        if (attempts >= 60 && interval !== undefined) window.clearInterval(interval);
-        return;
-      }
+      if (!target) return;
 
       element = target;
       target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
       updateSpotlight();
-      if (interval !== undefined) window.clearInterval(interval);
+      observer?.disconnect();
       window.addEventListener('resize', updateSpotlight);
       window.addEventListener('scroll', updateSpotlight, true);
     };
 
+    observer = new MutationObserver(findTarget);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-tour']
+    });
     findTarget();
-    if (!element) interval = window.setInterval(findTarget, 100);
 
     return () => {
-      if (interval !== undefined) window.clearInterval(interval);
+      observer?.disconnect();
       window.removeEventListener('resize', updateSpotlight);
       window.removeEventListener('scroll', updateSpotlight, true);
     };

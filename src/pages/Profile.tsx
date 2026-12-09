@@ -184,12 +184,12 @@ export function Profile() {
         </div>
       </section>
 
-      <section data-tour="profile-focus-settings" className="mt-7 lg:mt-0">
+      <section className="mt-7 lg:mt-0">
         <div className="mb-3 px-1">
           <h2 className="text-sm font-semibold text-white">Focus preferences</h2>
           <p className="mt-0.5 text-xs text-neutral-500">Shape your sessions around you</p>
         </div>
-        <div className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
+        <div data-tour="profile-focus-settings" className="glass divide-y divide-white/[0.06] overflow-hidden rounded-[24px]">
           <div className="px-4 py-3.5">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-white/[0.07]">

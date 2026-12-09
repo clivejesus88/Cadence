@@ -135,7 +135,7 @@ export function Insights() {
         <StatCard icon={TrendingUpIcon} label="Avg Session" value={formatMinutes(avgSession)} />
       </div>
 
-      <section data-tour="insights-chart" className="mt-6 lg:mt-0">
+      <section className="mt-6 lg:mt-0">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-white font-semibold text-sm">Daily focus time</p>
@@ -156,7 +156,7 @@ export function Insights() {
             )}
           </div>
         </div>
-        <div className="glass rounded-2xl p-4">
+        <div data-tour="insights-chart" className="glass rounded-2xl p-4">
           {focusSessions.length === 0 ?
           <div className="flex h-44 flex-col items-center justify-center text-center">
               <BarChart3Icon className="h-6 w-6 text-neutral-600" />

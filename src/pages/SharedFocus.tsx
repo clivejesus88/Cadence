@@ -341,6 +341,7 @@ export function SharedFocus() {
           </div>
 
           <button
+            data-tour="shared-room-create"
             type="submit"
             disabled={busy}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-ember-400 to-ember-600 py-3.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98] disabled:opacity-60">
