@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon, RotateCcwIcon, ShieldCheckIcon, UsersRoundIcon, XIcon } from 'lucide-react';
 import { focusStations } from '../../data/focusStations';
-import { FocusIntensity } from '../../types/sound';
+import { PlaybackLevel } from '../../types/sound';
 import { useSettings } from '../../contexts/SettingsContext';
 import { Task } from '../../types/task';
 import { formatCountdown } from '../../utils/time';
@@ -16,8 +16,8 @@ interface SessionSetupProps {
   onChangeDuration: (m: number) => void;
   soundId: string;
   onChangeSound: (id: string) => void;
-  focusIntensity: FocusIntensity;
-  onChangeFocusIntensity: (intensity: FocusIntensity) => void;
+  playbackLevel: PlaybackLevel;
+  onChangePlaybackLevel: (level: PlaybackLevel) => void;
   blockingEnabled: boolean;
   onToggleBlocking: (v: boolean) => void;
   activeTask?: Task;
@@ -35,8 +35,8 @@ export function SessionSetup({
   onChangeDuration,
   soundId,
   onChangeSound,
-  focusIntensity,
-  onChangeFocusIntensity,
+  playbackLevel,
+  onChangePlaybackLevel,
   blockingEnabled,
   onToggleBlocking,
   activeTask,
@@ -136,7 +136,7 @@ export function SessionSetup({
             <div className="flex items-center gap-2">
               <p className="truncate text-sm font-semibold text-white">{selectedSound.name}</p>
             </div>
-            <p className="mt-0.5 truncate text-xs text-neutral-400">Radio Station</p>
+            <p className="mt-0.5 truncate text-xs text-neutral-400">{selectedSound.provider} · live radio</p>
           </div>
           <span className="flex-shrink-0" style={{ color: selectedSound.accent }}>
             <Equalizer active={!selectedSoundLocked} />
@@ -159,8 +159,8 @@ export function SessionSetup({
               <SoundPalette
                 soundId={soundId}
                 onChangeSound={onChangeSound}
-                focusIntensity={focusIntensity}
-                onChangeFocusIntensity={onChangeFocusIntensity}
+                playbackLevel={playbackLevel}
+                onChangePlaybackLevel={onChangePlaybackLevel}
                 onUpgrade={onUpgrade}
                 hasPremiumAccess={premiumAccess}
                 hideHeader />

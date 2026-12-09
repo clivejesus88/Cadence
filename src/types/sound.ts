@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
 export type SoundCategoryId = 'focus' | 'ambience' | 'music';
-export type FocusIntensity = 'quiet' | 'steady' | 'energized';
+export type PlaybackLevel = 'low' | 'medium' | 'high';
 
 export interface SoundCategory {
   id: SoundCategoryId;
@@ -16,7 +16,10 @@ export interface FocusStation {
   premium: boolean;
   category: SoundCategoryId;
   accent: string;
-  // Factual sound details only; do not imply clinical benefits.
+  provider: string;
+  sourceUrl: string;
+  streamUrls: string[];
+  fallbackSoundId: string;
   tag?: string;
 }
 
@@ -26,8 +29,8 @@ export const soundCategories: SoundCategory[] = [
   { id: 'music', label: 'Instrumental' }
 ];
 
-export const focusIntensities: Array<{ id: FocusIntensity; label: string }> = [
-  { id: 'quiet', label: 'Quiet' },
-  { id: 'steady', label: 'Steady' },
-  { id: 'energized', label: 'More energy' }
+export const playbackLevels: Array<{ id: PlaybackLevel; label: string }> = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' }
 ];

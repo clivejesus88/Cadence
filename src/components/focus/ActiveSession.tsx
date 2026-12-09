@@ -10,7 +10,7 @@ import { focusStations } from '../../data/focusStations';
 import { formatCountdown } from '../../utils/time';
 import { FeatureKey } from '../../utils/premium';
 import { Task } from '../../types/task';
-import { FocusIntensity } from '../../types/sound';
+import { PlaybackLevel } from '../../types/sound';
 
 interface ActiveSessionProps {
   sessionType: 'focus' | 'break';
@@ -21,11 +21,11 @@ interface ActiveSessionProps {
   onEnd: () => void;
   strictMode: boolean;
   soundId: string;
-  focusIntensity: FocusIntensity;
-  soundError: string | null;
+  playbackLevel: PlaybackLevel;
+  soundStatusText: string | null;
   soundPlaying: boolean;
   onChangeSound: (id: string) => void;
-  onChangeFocusIntensity: (intensity: FocusIntensity) => void;
+  onChangePlaybackLevel: (level: PlaybackLevel) => void;
   onToggleSound: () => void;
   onUpgrade?: (feature: FeatureKey) => void;
   hasPremiumAccess: boolean;
@@ -42,11 +42,11 @@ export function ActiveSession({
   onEnd,
   strictMode,
   soundId,
-  focusIntensity,
-  soundError,
+  playbackLevel,
+  soundStatusText,
   soundPlaying,
   onChangeSound,
-  onChangeFocusIntensity,
+  onChangePlaybackLevel,
   onToggleSound,
   onUpgrade,
   hasPremiumAccess,
@@ -147,7 +147,7 @@ export function ActiveSession({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm text-white">{sound.name}</span>
                 <span className="block text-[11px] text-neutral-500">
-                  {soundError ?? (soundPlaying ? 'Playing · tap to change' : 'Muted · tap to play')}
+                  {soundStatusText ?? (soundPlaying ? `${sound.provider} · tap to change` : 'Muted · tap to play')}
                 </span>
               </span>
               {soundPlaying &&
@@ -186,8 +186,8 @@ export function ActiveSession({
           <SoundPalette
           soundId={soundId}
           onChangeSound={onChangeSound}
-          focusIntensity={focusIntensity}
-          onChangeFocusIntensity={onChangeFocusIntensity}
+          playbackLevel={playbackLevel}
+          onChangePlaybackLevel={onChangePlaybackLevel}
           onUpgrade={(feature) => {
             setShowSounds(false);
             onUpgrade?.(feature);

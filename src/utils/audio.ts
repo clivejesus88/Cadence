@@ -1,14 +1,18 @@
-import { FocusIntensity } from '../types/sound';
+import { focusStations } from '../data/focusStations';
+import { PlaybackLevel } from '../types/sound';
+
+export type PlaybackStatus = 'connecting' | 'reconnecting' | 'playing' | 'fallback' | 'error';
 
 type SoundBuilder = (
   ctx: AudioContext,
   out: GainNode,
-  intensity: FocusIntensity
+  level: PlaybackLevel
 ) => () => void;
 
 interface ActiveGraph {
   id: string;
   stop: () => void;
+  setLevel: (level: PlaybackLevel) => void;
 }
 
 let sharedCtx: AudioContext | null = null;
@@ -21,7 +25,6 @@ function getContext(): AudioContext | null {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
   if (!sharedCtx) sharedCtx = new Ctor();
-  if (sharedCtx.state === 'suspended') void sharedCtx.resume();
   return sharedCtx;
 }
 
@@ -152,12 +155,12 @@ function scheduleLoop(
 function musicStation(
   ctx: AudioContext,
   out: GainNode,
-  intensity: FocusIntensity,
+  level: PlaybackLevel,
   style: 'study' | 'soft' | 'classical' | 'jazz'
 ): () => void {
   const stepsPerBar = 8;
   const stepMs = style === 'jazz' ? 260 : style === 'classical' ? 360 : 375;
-  const activity = intensity === 'quiet' ? 0.35 : intensity === 'steady' ? 0.7 : 1;
+  const activity = level === 'low' ? 0.35 : level === 'medium' ? 0.7 : 1;
   const classicalProgressions = [
     [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 65]],
     [[62, 65, 69, 72], [59, 62, 65, 69], [55, 59, 62, 65], [57, 61, 64, 67]],
@@ -178,7 +181,7 @@ function musicStation(
       ? softProgressions
       : classicalProgressions;
   let progressionIndex = Math.floor(Math.random() * progressions.length);
-  const melodySteps = intensity === 'quiet' ? [0, 4] : intensity === 'steady' ? [0, 3, 6] : [0, 2, 4, 6];
+  const melodySteps = level === 'low' ? [0, 4] : level === 'medium' ? [0, 3, 6] : [0, 2, 4, 6];
   const stopLoop = scheduleLoop(ctx, stepMs, stepsPerBar, (step, bar, time) => {
     if (step === 0 && bar > 0 && bar % 4 === 0 && progressions.length > 1) {
       progressionIndex = (progressionIndex + 1 + Math.floor(Math.random() * (progressions.length - 1))) % progressions.length;
@@ -282,7 +285,7 @@ function musicStation(
   return stopLoop;
 }
 
-const builders: Record<string, SoundBuilder> = {
+const fallbackBuilders: Record<string, SoundBuilder> = {
   'deep-focus': (ctx, out) => startNoise(ctx, out, 'brown'),
   'study-flow': (ctx, out, intensity) => musicStation(ctx, out, intensity, 'study'),
   'nature-quiet': (ctx, out) => startNoise(ctx, out, 'rain'),
@@ -291,30 +294,204 @@ const builders: Record<string, SoundBuilder> = {
   jazz: (ctx, out, intensity) => musicStation(ctx, out, intensity, 'jazz')
 };
 
-const intensityGain: Record<FocusIntensity, number> = {
-  quiet: 0.62,
-  steady: 0.82,
-  energized: 0.98
+const levelGain: Record<PlaybackLevel, number> = {
+  low: 0.28,
+  medium: 0.55,
+  high: 0.8
 };
 
-export function startSound(id: string, intensity: FocusIntensity = 'steady'): boolean {
+export function startSound(
+  id: string,
+  level: PlaybackLevel = 'medium',
+  onStatus: (status: PlaybackStatus) => void = () => undefined
+): boolean {
   stopSound();
-  const builder = builders[id];
-  const ctx = getContext();
-  if (!builder || !ctx) return false;
+  const station = focusStations.find((item) => item.id === id);
+  if (!station) {
+    onStatus('error');
+    return false;
+  }
 
-  const out = ctx.createGain();
-  out.gain.value = intensityGain[intensity];
-  out.connect(ctx.destination);
-  const stop = builder(ctx, out, intensity);
+  const ctx = getContext();
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.volume = levelGain[level];
+  let stopped = false;
+  let fallbackStarted = false;
+  let streamPlaying = false;
+  let streamIndex = 0;
+  let attemptId = 0;
+  let connectionTimer = 0;
+  let reconnectTimer = 0;
+  let fallbackOut: GainNode | null = null;
+  let fallbackStop: (() => void) | null = null;
+
+  const isOnline = () => typeof navigator === 'undefined' || navigator.onLine;
+
+  const clearConnectionTimer = () => {
+    if (connectionTimer) {
+      window.clearTimeout(connectionTimer);
+      connectionTimer = 0;
+    }
+  };
+
+  const clearReconnectTimer = () => {
+    if (reconnectTimer) {
+      window.clearTimeout(reconnectTimer);
+      reconnectTimer = 0;
+    }
+  };
+
+  const stopRemoteStream = () => {
+    attemptId += 1;
+    streamPlaying = false;
+    clearConnectionTimer();
+    audio.onerror = null;
+    audio.onplaying = null;
+    audio.onwaiting = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  };
+
+  const stopFallback = () => {
+    fallbackStop?.();
+    fallbackStop = null;
+    fallbackOut?.disconnect();
+    fallbackOut = null;
+    fallbackStarted = false;
+  };
+
+  const scheduleReconnect = () => {
+    if (stopped || !fallbackStarted || !isOnline()) return;
+    clearReconnectTimer();
+    reconnectTimer = window.setTimeout(() => {
+      if (stopped || !fallbackStarted || !isOnline()) return;
+      streamIndex = 0;
+      onStatus('reconnecting');
+      tryNextStream();
+    }, 45000);
+  };
+
+  const startFallback = () => {
+    if (stopped || fallbackStarted) return;
+    fallbackStarted = true;
+    stopRemoteStream();
+    const builder = fallbackBuilders[station.fallbackSoundId];
+    if (!ctx || !builder || ctx.state === 'closed') {
+      onStatus('error');
+      return;
+    }
+    const buildFallback = () => {
+      if (stopped || !fallbackStarted || streamPlaying) return;
+      fallbackOut = ctx.createGain();
+      fallbackOut.gain.value = levelGain[level];
+      fallbackOut.connect(ctx.destination);
+      fallbackStop = builder(ctx, fallbackOut, level);
+      onStatus('fallback');
+    };
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(buildFallback).catch(() => {
+        if (!stopped && fallbackStarted) onStatus('error');
+      });
+    } else {
+      buildFallback();
+    }
+  };
+
+  const tryNextStream = () => {
+    if (stopped) return;
+    if (!isOnline()) {
+      startFallback();
+      return;
+    }
+    clearConnectionTimer();
+    if (streamIndex >= station.streamUrls.length) {
+      startFallback();
+      if (fallbackStarted) onStatus('fallback');
+      scheduleReconnect();
+      return;
+    }
+
+    const currentIndex = streamIndex++;
+    const currentAttempt = ++attemptId;
+    audio.src = station.streamUrls[currentIndex];
+    audio.onerror = () => {
+      if (!stopped && currentAttempt === attemptId) tryNextStream();
+    };
+    audio.onplaying = () => {
+      if (stopped || currentAttempt !== attemptId) return;
+      clearConnectionTimer();
+      clearReconnectTimer();
+      streamPlaying = true;
+      if (fallbackStarted) stopFallback();
+      onStatus('playing');
+    };
+    audio.onwaiting = () => {
+      clearConnectionTimer();
+      connectionTimer = window.setTimeout(() => {
+        if (!stopped && currentAttempt === attemptId && audio.readyState < 3) {
+          tryNextStream();
+        }
+      }, 12000);
+    };
+    audio.load();
+    connectionTimer = window.setTimeout(() => {
+      if (!stopped && currentAttempt === attemptId && audio.readyState < 3) {
+        tryNextStream();
+      }
+    }, 12000);
+    void audio.play().catch(() => {
+      if (!stopped && currentAttempt === attemptId) tryNextStream();
+    });
+  };
+
+  const handleOffline = () => {
+    if (stopped) return;
+    clearReconnectTimer();
+    stopRemoteStream();
+    startFallback();
+  };
+
+  const handleOnline = () => {
+    if (stopped || !fallbackStarted) return;
+    clearReconnectTimer();
+    streamIndex = 0;
+    onStatus('reconnecting');
+    tryNextStream();
+  };
+
   active = {
     id,
     stop: () => {
-      stop();
-      out.disconnect();
+      stopped = true;
+      clearReconnectTimer();
+      stopRemoteStream();
+      stopFallback();
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    },
+    setLevel: (nextLevel) => {
+      audio.volume = levelGain[nextLevel];
+      if (fallbackOut && ctx) {
+        fallbackOut.gain.setTargetAtTime(levelGain[nextLevel], ctx.currentTime, 0.12);
+      }
     }
   };
+
+  window.addEventListener('offline', handleOffline);
+  window.addEventListener('online', handleOnline);
+  if (isOnline()) {
+    onStatus('connecting');
+    tryNextStream();
+  } else {
+    startFallback();
+  }
   return true;
+}
+
+export function setSoundLevel(level: PlaybackLevel): void {
+  active?.setLevel(level);
 }
 
 export function stopSound(): void {

@@ -151,9 +151,12 @@ deploy.
   and is adopted into the account on first sign-in.
 - **Distraction plan**: Kade cannot close other apps from the browser; the
   feature is an honest reminder/plan, not a system-level blocker.
-- **Focus radio**: stations are generated in the browser, including original
-  lyric-free classical- and jazz-style instrumentals. Playback needs no stream
-  or network connection; browsers may suspend audio when the app is backgrounded.
+- **Focus radio**: plays third-party live stations from SomaFM, Classical
+  California/KUSC, KNKX/Jazz24, and Radio Paradise. It retries station mirrors,
+  switches to local generated audio when streams fail or the device goes
+  offline, and retries live playback after connectivity returns. Browsers may
+  suspend playback when the app is backgrounded. Some stations may include
+  vocals.
 
 ## Avatar artwork attribution
 
