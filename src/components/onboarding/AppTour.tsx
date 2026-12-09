@@ -107,7 +107,6 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
     setSpotlight(null);
     setTooltipPosition(null);
     let element: HTMLElement | null = null;
-    let observer: MutationObserver | undefined;
 
     const updateSpotlight = () => {
       if (!element) return;
@@ -140,12 +139,12 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       element = target;
       target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
       updateSpotlight();
-      observer?.disconnect();
+      observer.disconnect();
       window.addEventListener('resize', updateSpotlight);
       window.addEventListener('scroll', updateSpotlight, true);
     };
 
-    observer = new MutationObserver(findTarget);
+    const observer = new MutationObserver(findTarget);
     observer.observe(document.body, {
       childList: true,
       subtree: true,
