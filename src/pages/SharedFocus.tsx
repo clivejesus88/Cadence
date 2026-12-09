@@ -7,7 +7,6 @@ import {
   CircleIcon,
   ClipboardCheckIcon,
   Link2Icon,
-  LoaderCircleIcon,
   LockKeyholeIcon,
   PlusIcon,
   UsersRoundIcon
@@ -19,6 +18,7 @@ import { useAppData } from '../contexts/AppDataContext';
 import { Avatar } from '../components/profile/Avatar';
 import { CircularTimer } from '../components/CircularTimer';
 import { TickRing } from '../components/focus/TickRing';
+import { PageSkeleton } from '../components/ui/LoadingSkeleton';
 import {
   addSharedFocusTask,
   controlSharedFocusSession,
@@ -277,11 +277,7 @@ export function SharedFocus() {
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60dvh] items-center justify-center">
-        <LoaderCircleIcon className="h-6 w-6 animate-spin text-ember-400" aria-label="Joining shared focus room" />
-      </div>
-    );
+    return <div className="min-h-[60dvh]"><PageSkeleton /></div>;
   }
 
   if (!session) {

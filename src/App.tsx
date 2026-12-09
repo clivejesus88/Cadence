@@ -8,6 +8,7 @@ import { AppDataProvider } from './contexts/AppDataContext';
 import { SettingsProvider } from './contexts/SettingsContext';
 import { RequireAuth } from './components/auth/RequireAuth';
 import { AppLayout } from './components/layout/AppLayout';
+import { FullPageSkeleton, PageSkeleton } from './components/ui/LoadingSkeleton';
 
 const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
 const OnboardingFlow = lazy(() => import('./pages/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })));
@@ -23,22 +24,6 @@ const BlockingRules = lazy(() => import('./pages/BlockingRules').then((m) => ({ 
 const PrivacyPolicy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.PrivacyPolicy })));
 const TermsOfService = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TermsOfService })));
 const InstallPrompt = lazy(() => import('./components/pwa/InstallPrompt').then((m) => ({ default: m.InstallPrompt })));
-
-function PageLoader() {
-  return (
-    <div className="flex w-full items-center justify-center py-24">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-ember-400" />
-    </div>
-  );
-}
-
-function FullPageLoader() {
-  return (
-    <div className="flex w-full min-h-[100dvh] items-center justify-center bg-ink-950">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-ember-400" />
-    </div>
-  );
-}
 
 function NotFoundRedirect() {
   const location = useLocation();
@@ -112,7 +97,7 @@ export function App() {
                 <Route
                   path="/"
                   element={
-                    <Suspense fallback={<FullPageLoader />}>
+                    <Suspense fallback={<FullPageSkeleton />}>
                       <OnboardingFlow />
                     </Suspense>
                   }
@@ -120,7 +105,7 @@ export function App() {
                 <Route
                   path="/sign-in"
                   element={
-                    <Suspense fallback={<FullPageLoader />}>
+                    <Suspense fallback={<FullPageSkeleton />}>
                       <SignInRoute />
                     </Suspense>
                   }
@@ -128,7 +113,7 @@ export function App() {
                 <Route
                   path="/signup"
                   element={
-                    <Suspense fallback={<FullPageLoader />}>
+                    <Suspense fallback={<FullPageSkeleton />}>
                       <OnboardingFlow />
                     </Suspense>
                   }
@@ -136,7 +121,7 @@ export function App() {
                 <Route
                   path="/privacy"
                   element={
-                    <Suspense fallback={<PageLoader />}>
+                    <Suspense fallback={<PageSkeleton />}>
                       <PrivacyPolicy />
                     </Suspense>
                   }
@@ -144,7 +129,7 @@ export function App() {
                 <Route
                   path="/terms"
                   element={
-                    <Suspense fallback={<PageLoader />}>
+                    <Suspense fallback={<PageSkeleton />}>
                       <TermsOfService />
                     </Suspense>
                   }
@@ -160,7 +145,7 @@ export function App() {
                   <Route
                     path="home"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <Home />
                       </Suspense>
                     }
@@ -168,7 +153,7 @@ export function App() {
                   <Route
                     path="focus"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <Focus />
                       </Suspense>
                     }
@@ -176,7 +161,7 @@ export function App() {
                   <Route
                     path="shared/:inviteCode?"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <SharedFocus />
                       </Suspense>
                     }
@@ -184,7 +169,7 @@ export function App() {
                   <Route
                     path="insights"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <Insights />
                       </Suspense>
                     }
@@ -192,7 +177,7 @@ export function App() {
                   <Route
                     path="leaderboard"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <Leaderboard />
                       </Suspense>
                     }
@@ -200,7 +185,7 @@ export function App() {
                   <Route
                     path="planner"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <Planner />
                       </Suspense>
                     }
@@ -208,7 +193,7 @@ export function App() {
                   <Route
                     path="blocking"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <BlockingRules />
                       </Suspense>
                     }
@@ -216,7 +201,7 @@ export function App() {
                   <Route
                     path="profile"
                     element={
-                      <Suspense fallback={<PageLoader />}>
+                      <Suspense fallback={<PageSkeleton />}>
                         <Profile />
                       </Suspense>
                     }

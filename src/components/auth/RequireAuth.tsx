@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { hasChosenAvatar } from '../../utils/onboarding';
+import { FullPageSkeleton } from '../ui/LoadingSkeleton';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -14,11 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     : '/';
 
   if (loading) {
-    return (
-      <div className="flex w-full min-h-[100dvh] items-center justify-center bg-ink-950">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-ember-400" />
-      </div>
-    );
+    return <FullPageSkeleton />;
   }
 
   if (!user) return <Navigate to={signInPath} replace />;
