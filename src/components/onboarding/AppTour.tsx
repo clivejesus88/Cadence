@@ -114,19 +114,27 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       const padding = 8;
       const left = Math.max(8, rect.left - padding);
       const top = Math.max(8, rect.top - padding);
-      const width = Math.min(window.innerWidth - left - 8, rect.width + padding * 2);
-      const height = Math.min(window.innerHeight - top - 8, rect.height + padding * 2);
+      const right = Math.min(window.innerWidth - 8, rect.right + padding);
+      const bottom = Math.min(window.innerHeight - 8, rect.bottom + padding);
+      if (right <= left || bottom <= top) {
+        setSpotlight(null);
+        setTooltipPosition(null);
+        return;
+      }
+
+      const width = right - left;
+      const height = bottom - top;
       setSpotlight({ top, left, width, height });
 
       const tooltipWidth = Math.min(360, window.innerWidth - 32);
       const tooltipHeight = tooltipRef.current?.getBoundingClientRect().height ?? 220;
-      const placeBelow = window.innerHeight - rect.bottom >= tooltipHeight + 24 || rect.top < tooltipHeight + 24;
+      const placeBelow = window.innerHeight - bottom >= tooltipHeight + 24 || top < tooltipHeight + 24;
       const tooltipTop = placeBelow
-        ? Math.min(window.innerHeight - tooltipHeight - 16, rect.bottom + 14)
-        : Math.max(16, rect.top - tooltipHeight - 14);
+        ? Math.min(window.innerHeight - tooltipHeight - 16, bottom + 14)
+        : Math.max(16, top - tooltipHeight - 14);
       const tooltipLeft = Math.min(
         window.innerWidth - tooltipWidth - 16,
-        Math.max(16, rect.left + rect.width / 2 - tooltipWidth / 2)
+        Math.max(16, left + width / 2 - tooltipWidth / 2)
       );
       setTooltipPosition({ top: tooltipTop, left: tooltipLeft, width: tooltipWidth });
       setTooltipSide(placeBelow ? 'below' : 'above');
@@ -137,11 +145,11 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       if (!target) return;
 
       element = target;
-      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      updateSpotlight();
-      observer.disconnect();
       window.addEventListener('resize', updateSpotlight);
       window.addEventListener('scroll', updateSpotlight, true);
+      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      window.requestAnimationFrame(updateSpotlight);
+      observer.disconnect();
     };
 
     const observer = new MutationObserver(findTarget);
