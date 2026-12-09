@@ -124,15 +124,21 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
       const height = bottom - top;
       setSpotlight({ top, left, width, height });
 
-      const tooltipWidth = Math.min(360, window.innerWidth - 32);
+      const viewportPadding = 16;
+      const tooltipWidth = Math.min(360, Math.max(0, window.innerWidth - viewportPadding * 2));
       const tooltipHeight = tooltipRef.current?.getBoundingClientRect().height ?? 220;
-      const placeBelow = window.innerHeight - bottom >= tooltipHeight + 24 || top < tooltipHeight + 24;
-      const tooltipTop = placeBelow
-        ? Math.min(window.innerHeight - tooltipHeight - 16, bottom + 14)
-        : Math.max(16, top - tooltipHeight - 14);
+      const availableBelow = window.innerHeight - bottom - 14 - viewportPadding;
+      const availableAbove = top - 14 - viewportPadding;
+      const placeBelow = availableBelow >= tooltipHeight
+        || (availableAbove < tooltipHeight && availableBelow >= availableAbove);
+      const desiredTop = placeBelow ? bottom + 14 : top - tooltipHeight - 14;
+      const tooltipTop = Math.max(
+        viewportPadding,
+        Math.min(desiredTop, window.innerHeight - tooltipHeight - viewportPadding)
+      );
       const tooltipLeft = Math.min(
-        window.innerWidth - tooltipWidth - 16,
-        Math.max(16, left + width / 2 - tooltipWidth / 2)
+        window.innerWidth - tooltipWidth - viewportPadding,
+        Math.max(viewportPadding, left + width / 2 - tooltipWidth / 2)
       );
       const arrowLeft = Math.min(
         tooltipWidth - 28,
@@ -178,16 +184,19 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
     };
 
     const observer = new MutationObserver(findTarget);
+    const tooltipResizeObserver = new ResizeObserver(scheduleSpotlightUpdate);
     observer.observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ['data-tour']
     });
+    if (tooltipRef.current) tooltipResizeObserver.observe(tooltipRef.current);
     findTarget();
 
     return () => {
       observer?.disconnect();
+      tooltipResizeObserver.disconnect();
       cleanupTarget?.();
       if (updateFrame !== null) window.cancelAnimationFrame(updateFrame);
     };
