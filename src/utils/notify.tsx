@@ -147,12 +147,12 @@ export function notifyUpdateReady(onUpdate: () => void) {
       id={id}
       icon={RefreshCwIcon}
       title="Update ready"
-      description="A new version of Kade is available."
+      description="Kade will update automatically when your focus session ends."
       tone="ember"
-      action={{ label: 'Reload', onClick: () => { toast.dismiss(id); onUpdate(); } }} />,
+      action={{ label: 'Update now', onClick: () => { toast.dismiss(id); onUpdate(); } }} />,
 
 
-    { duration: 8000 }
+    { duration: Number.POSITIVE_INFINITY }
   );
 }
 

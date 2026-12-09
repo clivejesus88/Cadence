@@ -10,6 +10,7 @@ import { UpgradeSheet } from '../components/premium/UpgradeSheet';
 import { ambientSounds } from '../data/ambientSounds';
 import { startSound, stopSound } from '../utils/audio';
 import { hasPremiumAccess, FeatureKey } from '../utils/premium';
+import { setFocusSessionActive } from '../pwa';
 import {
   notifySessionStarted,
   notifySessionPaused,
@@ -70,6 +71,11 @@ export function Focus() {
   useEffect(() => () => stopSound(), []);
 
   const shieldActive = phase === 'running' && sessionType === 'focus' && blockingEnabled;
+
+  useEffect(() => {
+    setFocusSessionActive(phase === 'running');
+    return () => setFocusSessionActive(false);
+  }, [phase]);
 
   useEffect(() => {
     if (!shieldActive) {

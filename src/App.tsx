@@ -221,7 +221,11 @@ export function App() {
               gap={8}
               offset={{ top: 'max(1.25rem, env(safe-area-inset-top))' }}
               mobileOffset={{ top: 'max(0.875rem, env(safe-area-inset-top))' }}
-              toastOptions={{ unstyled: true, className: 'w-full flex justify-center px-3 sm:px-4' }}
+              toastOptions={{
+                unstyled: true,
+                className: 'w-full flex justify-center',
+                style: { width: 'min(420px, calc(100vw - 24px))' }
+              }}
               icons={{ close: null }}
             />
               </div>
