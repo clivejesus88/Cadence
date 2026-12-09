@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 
 interface AppTourContextValue {
   startAppTour: () => void;
+  isTourActive: boolean;
 }
 
 export const AppTourContext = createContext<AppTourContextValue | null>(null);

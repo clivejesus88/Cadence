@@ -9,7 +9,7 @@ import { SettingsProvider } from './contexts/SettingsContext';
 import { RequireAuth } from './components/auth/RequireAuth';
 import { AppLayout } from './components/layout/AppLayout';
 import { AppTourProvider } from './components/onboarding/AppTour';
-import { FullPageSkeleton, PageSkeleton } from './components/ui/LoadingSkeleton';
+import { AuthPageSkeleton, OnboardingPageSkeleton, PageSkeleton } from './components/ui/LoadingSkeleton';
 
 const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
 const OnboardingFlow = lazy(() => import('./pages/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })));
@@ -98,7 +98,7 @@ export function App() {
                 <Route
                   path="/"
                   element={
-                    <Suspense fallback={<FullPageSkeleton />}>
+                    <Suspense fallback={<OnboardingPageSkeleton />}>
                       <OnboardingFlow />
                     </Suspense>
                   }
@@ -106,7 +106,7 @@ export function App() {
                 <Route
                   path="/sign-in"
                   element={
-                    <Suspense fallback={<FullPageSkeleton />}>
+                    <Suspense fallback={<AuthPageSkeleton />}>
                       <SignInRoute />
                     </Suspense>
                   }
@@ -114,7 +114,7 @@ export function App() {
                 <Route
                   path="/signup"
                   element={
-                    <Suspense fallback={<FullPageSkeleton />}>
+                    <Suspense fallback={<AuthPageSkeleton />}>
                       <OnboardingFlow />
                     </Suspense>
                   }
@@ -122,7 +122,7 @@ export function App() {
                 <Route
                   path="/privacy"
                   element={
-                    <Suspense fallback={<PageSkeleton />}>
+                    <Suspense fallback={<PageSkeleton variant="legal" />}>
                       <PrivacyPolicy />
                     </Suspense>
                   }
@@ -130,7 +130,7 @@ export function App() {
                 <Route
                   path="/terms"
                   element={
-                    <Suspense fallback={<PageSkeleton />}>
+                    <Suspense fallback={<PageSkeleton variant="legal" />}>
                       <TermsOfService />
                     </Suspense>
                   }
@@ -148,7 +148,7 @@ export function App() {
                   <Route
                     path="home"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="home" />}>
                         <Home />
                       </Suspense>
                     }
@@ -156,7 +156,7 @@ export function App() {
                   <Route
                     path="focus"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="focus" />}>
                         <Focus />
                       </Suspense>
                     }
@@ -164,7 +164,7 @@ export function App() {
                   <Route
                     path="shared/:inviteCode?"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="shared" />}>
                         <SharedFocus />
                       </Suspense>
                     }
@@ -172,7 +172,7 @@ export function App() {
                   <Route
                     path="insights"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="insights" />}>
                         <Insights />
                       </Suspense>
                     }
@@ -180,7 +180,7 @@ export function App() {
                   <Route
                     path="leaderboard"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="leaderboard" />}>
                         <Leaderboard />
                       </Suspense>
                     }
@@ -188,7 +188,7 @@ export function App() {
                   <Route
                     path="planner"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="planner" />}>
                         <Planner />
                       </Suspense>
                     }
@@ -196,7 +196,7 @@ export function App() {
                   <Route
                     path="blocking"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="blocking" />}>
                         <BlockingRules />
                       </Suspense>
                     }
@@ -204,7 +204,7 @@ export function App() {
                   <Route
                     path="profile"
                     element={
-                      <Suspense fallback={<PageSkeleton />}>
+                      <Suspense fallback={<PageSkeleton variant="profile" />}>
                         <Profile />
                       </Suspense>
                     }

@@ -1,4 +1,5 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { consumePendingAppTour, hasCompletedAppTour, markAppTourCompleted } from '../../utils/onboarding';
@@ -8,32 +9,32 @@ const tourSteps = [
   {
     path: '/app/home',
     target: '[data-tour="home-focus"]',
-    title: 'Your daily focus, at a glance',
-    description: 'Check your progress here, then jump straight into a focus session when you’re ready.'
+    title: 'Start with today',
+    description: 'We’ll take this one screen at a time. Home is a quick check-in on your day, and a place to start one focus session whenever you feel ready. No rush—you can explore at your own pace.'
   },
   {
     path: '/app/planner',
     target: '[data-tour="planner-add-task"]',
-    title: 'Make a simple plan',
-    description: 'Add tasks, set due dates, and estimate how many focus blocks each one needs.'
+    title: 'Get it out of your head',
+    description: 'Add a task, choose when it’s due, and estimate a few focus blocks. A small plan is enough—you can change it anytime.'
   },
   {
     path: '/app/focus',
     target: '[data-tour="focus-duration"]',
-    title: 'Start a focus session',
-    description: 'Choose a duration, then start focusing. You can pause, take a break, or resume later.'
+    title: 'Focus on one thing',
+    description: 'Pick a length that feels manageable and press Start Focusing. Take a break when you need one; your progress can be resumed.'
   },
   {
     path: '/app/insights',
     target: '[data-tour="insights-chart"]',
-    title: 'Notice your progress',
-    description: 'Your sessions build a picture of your focus habits, streaks, and best study rhythms.'
+    title: 'Notice what’s working',
+    description: 'Your sessions add up here over time. Use these patterns as helpful feedback, not another thing to be perfect at.'
   },
   {
     path: '/app/profile',
     target: '[data-tour="profile-focus-settings"]',
-    title: 'Make Kade work for you',
-    description: 'Adjust session length, breaks, reminders, and focus settings. Replay this tour any time from Settings.'
+    title: 'Make it feel like yours',
+    description: 'Set your usual session length, breaks, and reminders here. You can come back and replay this tour from Settings whenever you like.'
   }
 ];
 
@@ -91,13 +92,7 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
   const step = activeStep === null ? null : tourSteps[activeStep];
 
   useEffect(() => {
-    if (!step) {
-      setSpotlight(null);
-      setTooltipPosition(null);
-      return;
-    }
-    setSpotlight(null);
-    setTooltipPosition(null);
+    if (!step) return;
     if (location.pathname !== step.path) {
       navigate(step.path, { replace: true });
       return;
@@ -170,15 +165,12 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
     if (activeStep === tourSteps.length - 1) {
       finishTour();
     } else {
-      setSpotlight(null);
       setActiveStep(activeStep + 1);
     }
   };
 
   const previousStep = () => {
     if (activeStep === null || activeStep === 0) return;
-    setSpotlight(null);
-    setTooltipPosition(null);
     setActiveStep(activeStep - 1);
   };
 
@@ -210,9 +202,9 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
   }, [activeStep, finishTour]);
 
   return (
-    <AppTourContext.Provider value={{ startAppTour }}>
+    <AppTourContext.Provider value={{ startAppTour, isTourActive: activeStep !== null }}>
       {children}
-      {activeStep !== null && step && (
+      {activeStep !== null && (
         <>
           <div aria-hidden="true" className="fixed inset-0 z-[70]" />
           {spotlight && (
@@ -222,69 +214,83 @@ export function AppTourProvider({ children }: { children: ReactNode }) {
               style={spotlight}
             />
           )}
-          <section
-            ref={tooltipRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="app-tour-title"
-            className="fixed z-[72] max-h-[min(22rem,calc(100dvh-2rem))] overflow-y-auto rounded-[26px] border border-white/10 bg-[#151a20]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-[top,left] duration-300 sm:p-6"
-            style={tooltipPosition ?? {
-              top: '50%',
-              left: '50%',
-              width: 'min(22.5rem, calc(100vw - 2rem))',
-              transform: 'translate(-50%, -50%)'
-            }}
-          >
-            <div
-              aria-hidden="true"
-              className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-white/10 bg-[#151a20] ${
-                tooltipSide === 'below'
-                  ? '-top-1.5 border-l border-t'
-                  : '-bottom-1.5 border-b border-r'
-              }`}
-            />
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
-                Kade tour
-              </p>
-              <p className="text-xs tabular-nums text-neutral-500">
-                {activeStep + 1} <span className="text-neutral-700">/</span> {tourSteps.length}
-              </p>
-            </div>
-            <h2 id="app-tour-title" className="mt-2 font-display text-xl text-white">
-              {step.title}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-neutral-300">{step.description}</p>
-            <div className="mt-5 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={finishTour}
-                className="rounded-full px-3 py-2 text-sm font-medium text-neutral-400 transition-colors hover:text-white"
-              >
-                Skip tour
-              </button>
-              <div className="flex gap-2">
-                {activeStep > 0 && (
-                  <button
-                    type="button"
-                    onClick={previousStep}
-                    className="rounded-full border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]"
-                  >
-                    Back
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={nextStep}
-                  className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98]"
-                >
-                  {activeStep === tourSteps.length - 1 ? 'Done' : 'Next'}
-                </button>
-              </div>
-            </div>
-          </section>
         </>
       )}
+      <AnimatePresence mode="wait" initial={false}>
+        {activeStep !== null && step && (
+            <motion.section
+              key={activeStep}
+              ref={tooltipRef}
+              data-tour-step={activeStep}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="app-tour-title"
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ duration: 0.24, ease: 'easeOut' }}
+              onAnimationComplete={() => {
+                if (tooltipRef.current?.dataset.tourStep === String(activeStep)) {
+                  tooltipRef.current.querySelector<HTMLButtonElement>('button')?.focus();
+                }
+              }}
+              className="fixed z-[72] max-h-[min(22rem,calc(100dvh-2rem))] overflow-y-auto rounded-[26px] border border-white/10 bg-[#151a20]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl sm:p-6"
+              style={tooltipPosition ?? {
+                top: 'calc(50% - 8rem)',
+                left: 'max(1rem, calc((100vw - 22.5rem) / 2))',
+                width: 'min(22.5rem, calc(100vw - 2rem))'
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-white/10 bg-[#151a20] ${
+                  tooltipSide === 'below'
+                    ? '-top-1.5 border-l border-t'
+                    : '-bottom-1.5 border-b border-r'
+                }`}
+              />
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ember-300">
+                  A quick tour
+                </p>
+                <p className="text-xs tabular-nums text-neutral-500">
+                  {activeStep + 1} <span className="text-neutral-700">/</span> {tourSteps.length}
+                </p>
+              </div>
+              <h2 id="app-tour-title" className="mt-2 font-display text-xl text-white">
+                {step.title}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-neutral-300">{step.description}</p>
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={finishTour}
+                  className="rounded-full px-3 py-2 text-sm font-medium text-neutral-400 transition-colors hover:text-white"
+                >
+                  Skip for now
+                </button>
+                <div className="flex gap-2">
+                  {activeStep > 0 && (
+                    <button
+                      type="button"
+                      onClick={previousStep}
+                      className="rounded-full border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/[0.06]"
+                    >
+                      Back
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={nextStep}
+                    className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink-950 transition-transform active:scale-[0.98]"
+                  >
+                    {activeStep === tourSteps.length - 1 ? 'Finish tour' : 'Next'}
+                  </button>
+                </div>
+              </div>
+            </motion.section>
+        )}
+      </AnimatePresence>
     </AppTourContext.Provider>
   );
 }

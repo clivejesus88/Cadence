@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { hasChosenAvatar } from '../../utils/onboarding';
-import { FullPageSkeleton } from '../ui/LoadingSkeleton';
+import { PageSkeletonForPath } from '../ui/LoadingSkeleton';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     : '/';
 
   if (loading) {
-    return <FullPageSkeleton />;
+    return <PageSkeletonForPath path={location.pathname} />;
   }
 
   if (!user) return <Navigate to={signInPath} replace />;

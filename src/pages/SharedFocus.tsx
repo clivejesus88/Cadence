@@ -277,7 +277,7 @@ export function SharedFocus() {
   };
 
   if (loading) {
-    return <div className="min-h-[60dvh]"><PageSkeleton /></div>;
+    return <div className="min-h-[60dvh]"><PageSkeleton variant="shared" /></div>;
   }
 
   if (!session) {

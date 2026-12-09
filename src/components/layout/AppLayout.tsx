@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { BottomNav, DesktopNav } from './BottomNav';
 import { ConfettiCelebration } from '../ui/ConfettiCelebration';
 import { useGamificationCelebration } from '../../utils/useGamificationCelebration';
+import { useAppTour } from '../onboarding/AppTourContext';
 
 export function AppLayout() {
   const [navVisible, setNavVisible] = useState(true);
@@ -10,6 +12,7 @@ export function AppLayout() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<number | null>(null);
   const location = useLocation();
+  const { isTourActive } = useAppTour();
   useGamificationCelebration();
 
   useEffect(() => {
@@ -67,7 +70,21 @@ export function AppLayout() {
           ref={scrollRef}
           className="scroll-contain relative min-w-0 flex-1 overflow-y-auto pb-32 no-scrollbar md:pb-10">
           <div className="mx-auto w-full max-w-7xl">
-            <Outlet />
+            {isTourActive ? (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={location.pathname}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.28, ease: 'easeOut' }}
+                >
+                  <Outlet />
+                </motion.div>
+              </AnimatePresence>
+            ) : (
+              <Outlet />
+            )}
           </div>
         </div>
         <div className="md:hidden">
