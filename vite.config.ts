@@ -29,7 +29,7 @@ export default defineConfig({
         display_override: ['standalone', 'minimal-ui'],
         lang: 'en',
         dir: 'ltr',
-        orientation: 'portrait',
+        orientation: 'any',
         scope: '/',
         start_url: '/',
         categories: ['productivity', 'education', 'utilities'],

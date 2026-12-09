@@ -14,6 +14,7 @@ const faviconPath = resolve(root, "public/favicon.ico");
 
 mkdirSync(outDir, { recursive: true });
 
+// Keep the full mark within the maskable icon's safe area.
 const crop = { left: 164, top: 164, width: 440, height: 440 };
 
 async function createIcon(size) {
