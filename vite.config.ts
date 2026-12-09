@@ -12,24 +12,48 @@ export default defineConfig({
       filename: 'sw.ts',
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['cadence.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: [
+        'favicon.ico',
+        'icons/favicon-16.png',
+        'icons/favicon-32.png',
+        'icons/apple-touch-icon.png'
+      ],
       manifest: {
         name: 'Kade — Focus Timer',
         short_name: 'Kade',
-        description: 'A calm, offline-first focus timer for students with cloud sync and honest reminders.',
+        id: '/',
+        description: 'A calm focus timer and study planner for focused work, breaks, and shared sessions.',
         theme_color: '#0a0d10',
         background_color: '#0a0d10',
         display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
         lang: 'en',
+        dir: 'ltr',
         orientation: 'portrait',
         scope: '/',
         start_url: '/',
+        categories: ['productivity', 'education', 'utilities'],
+        prefer_related_applications: false,
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-squircle-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/icon-round-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ],
+        shortcuts: [
+          {
+            name: 'Start a focus session',
+            short_name: 'Focus',
+            description: 'Choose a length and begin focusing.',
+            url: '/app/focus',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }]
+          },
+          {
+            name: 'Plan your tasks',
+            short_name: 'Planner',
+            description: 'Review and organize your tasks.',
+            url: '/app/planner',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }]
+          }
         ]
       },
       injectManifest: {
