@@ -117,7 +117,7 @@ export function notifySupport() {
       id={id}
       icon={LifeBuoyIcon}
       title="Kade support"
-      description="Reach us any time at support@cadence.app — we usually reply within a day."
+      description="Reach us any time at support@kadestudy.cc — we usually reply within a day."
       tone="info" />,
 
 

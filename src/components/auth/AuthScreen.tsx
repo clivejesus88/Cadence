@@ -25,6 +25,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -58,6 +59,10 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
         return;
       }
       if (mode === 'signup') {
+        if (!acceptedPolicies) {
+          setError('Please agree to the Terms and Conditions and Privacy Policy to create an account.');
+          return;
+        }
         const cleanName = sanitizeText(name, 60);
         if (!cleanName) {
           setError('Please enter your name.');
@@ -83,6 +88,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
 
   const toggleMode = () => {
     setMode((m) => (m === 'signin' ? 'signup' : 'signin'));
+    setAcceptedPolicies(false);
     setError(null);
     setNotice(null);
   };
@@ -221,6 +227,36 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
                       className="w-full bg-transparent text-sm text-white placeholder:text-neutral-600 focus:outline-none"
                     />
                   </div>
+                </label>
+              )}
+
+              {mode === 'signup' && (
+                <label className="flex items-start gap-2.5 text-xs leading-5 text-neutral-400">
+                  <input
+                    type="checkbox"
+                    checked={acceptedPolicies}
+                    onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                    required
+                    className="mt-1 h-4 w-4 shrink-0 accent-ember-500"
+                  />
+                  <span>
+                    I agree to the{' '}
+                    <a
+                      href="https://kadestudy.cc/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-ember-400 underline underline-offset-2 hover:text-ember-300">
+                      Terms and Conditions
+                    </a>{' '}
+                    and{' '}
+                    <a
+                      href="https://kadestudy.cc/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-ember-400 underline underline-offset-2 hover:text-ember-300">
+                      Privacy Policy
+                    </a>.
+                  </span>
                 </label>
               )}
 

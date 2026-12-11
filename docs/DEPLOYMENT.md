@@ -49,7 +49,7 @@ npx web-push generate-vapid-keys
 
 - Public → browser `VITE_VAPID_PUBLIC_KEY` **and** edge `VAPID_PUBLIC_KEY`
 - Private → edge `VAPID_PRIVATE_KEY` (never in the browser)
-- Set `VAPID_SUBJECT=mailto:support@cadence.app`
+- Set `VAPID_SUBJECT=mailto:support@kadestudy.cc`
 
 ## 3. RevenueCat Web Billing
 
@@ -91,7 +91,7 @@ supabase secrets set \
   REVENUECAT_PRO_ENTITLEMENT_ID=pro \
   VAPID_PUBLIC_KEY=... \
   VAPID_PRIVATE_KEY=... \
-  VAPID_SUBJECT=mailto:support@cadence.app \
+  VAPID_SUBJECT=mailto:support@kadestudy.cc \
   CRON_SECRET=$(openssl rand -hex 32)
 ```
 

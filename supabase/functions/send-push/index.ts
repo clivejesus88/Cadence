@@ -24,7 +24,7 @@ function err(message: string, status: number): Response {
 
 const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
-const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:support@cadence.app";
+const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") ?? "mailto:support@kadestudy.cc";
 const CRON_SECRET = Deno.env.get("CRON_SECRET") ?? "";
 
 const supabase = createClient(
