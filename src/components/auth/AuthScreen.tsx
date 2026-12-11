@@ -121,13 +121,18 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
       <div className="relative z-10 mx-auto flex min-h-[100dvh] w-full max-w-md flex-col justify-center px-5 py-10 sm:px-6 md:max-w-lg lg:max-w-xl">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }}>
           <div className="mb-8 flex w-full flex-col items-center text-center">
-            <motion.p
+            <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05, duration: 0.5, ease: 'easeOut' }}
-              className="font-display italic text-4xl tracking-tight text-white sm:text-5xl">
-              Kade
-            </motion.p>
+              role="img"
+              aria-label="Kade"
+              className="flex items-center justify-center gap-0.5">
+              <img src="/icons/icon-512.png" alt="" className="h-7 w-7 object-contain" />
+              <span aria-hidden="true" className="font-sans text-2xl font-bold leading-none tracking-tight text-white">
+                ade
+              </span>
+            </motion.div>
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
