@@ -2,7 +2,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { db, SyncTableName, SyncStateRow } from './db';
 import { getSyncUserId } from './repo';
 import { TaskRow, SessionRow, PreferencesRow, ProfileRow } from './db';
-import { sanitizeText, sanitizeEmail, sanitizeAvatarUrl, sanitizeBlockingRules } from '../utils/sanitize';
+import { sanitizeText, sanitizeName, sanitizeEmail, sanitizeAvatarUrl, sanitizeBlockingRules } from '../utils/sanitize';
 import { roundWhole } from '../utils/time';
 
 type RemoteTable = 'tasks' | 'focus_sessions' | 'preferences' | 'profile';
@@ -67,7 +67,7 @@ function preferencesToRemote(row: PreferencesRow, uid: string): Record<string, u
 function profileToRemote(row: ProfileRow, uid: string): Record<string, unknown> {
   return {
     user_id: uid,
-    name: sanitizeText(row.value.name, 60),
+    name: sanitizeName(row.value.name, 60),
     email: sanitizeEmail(row.value.email),
     school: sanitizeText(row.value.school, 80),
     avatar_url: sanitizeAvatarUrl(row.value.avatarUrl) || 'preset:adventurer-ember',
@@ -204,7 +204,7 @@ async function applyRemote(remote: Record<string, unknown>): Promise<void> {
       key: uid,
       value: {
         id: uid,
-        name: sanitizeText(remote.name, 60),
+        name: sanitizeName(remote.name, 60),
         email: sanitizeEmail(remote.email),
         school: sanitizeText(remote.school, 80),
         avatarUrl: sanitizeAvatarUrl(remote.avatar_url) || defaultAvatar(),

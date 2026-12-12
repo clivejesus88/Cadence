@@ -3,7 +3,7 @@ import { db, SyncTableName, SyncQueueRow } from './db';
 import { Task, TaskEditInput } from '../types/task';
 import { FocusSession } from '../types/session';
 import { UserProfile, Preferences, defaultPreferences, defaultProfile } from '../types/user';
-import { sanitizeText, sanitizeEmail, sanitizeAvatarUrl, sanitizeBlockingRules } from '../utils/sanitize';
+import { sanitizeText, sanitizeName, sanitizeEmail, sanitizeAvatarUrl, sanitizeBlockingRules } from '../utils/sanitize';
 import { celebrate } from '../utils/celebration';
 import { roundWhole } from '../utils/time';
 
@@ -163,7 +163,7 @@ export async function updateProfile(patch: Partial<UserProfile>): Promise<void> 
   void _plan;
   void _memberSince;
   const safe: Partial<UserProfile> = { ...rest };
-  if (rest.name !== undefined) safe.name = sanitizeText(rest.name, 60);
+  if (rest.name !== undefined) safe.name = sanitizeName(rest.name, 60);
   if (rest.school !== undefined) safe.school = sanitizeText(rest.school, 80);
   if (rest.email !== undefined) safe.email = sanitizeEmail(rest.email);
   if (rest.avatarUrl !== undefined) safe.avatarUrl = sanitizeAvatarUrl(rest.avatarUrl);

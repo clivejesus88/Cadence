@@ -9,7 +9,7 @@ import {
   ShieldCheckIcon
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { sanitizeText, sanitizeEmail, isValidEmail } from '../../utils/sanitize';
+import { sanitizeName, sanitizeEmail, isValidEmail } from '../../utils/sanitize';
 
 interface AuthScreenProps {
   onSuccess: () => void;
@@ -63,7 +63,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
           setError('Please agree to the Terms and Conditions and Privacy Policy to create an account.');
           return;
         }
-        const cleanName = sanitizeText(name, 60);
+        const cleanName = sanitizeName(name, 60);
         if (!cleanName) {
           setError('Please enter your name.');
           return;

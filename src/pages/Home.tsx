@@ -17,6 +17,7 @@ import { Avatar } from '../components/profile/Avatar';
 import { getWeeklyLeaderboard, LeaderboardEntry } from '../utils/leaderboard';
 import { RankCrown } from '../components/leaderboard/RankCrown';
 import { formatFocusTime } from '../utils/time';
+import { sanitizeName } from '../utils/sanitize';
 
 export function Home() {
   const navigate = useNavigate();
@@ -79,7 +80,7 @@ export function Home() {
     .filter((t) => !t.completed)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 3);
-  const firstName = profile.name.trim().split(' ')[0] || 'there';
+  const firstName = sanitizeName(profile.name).split(' ')[0] || 'there';
   const startFocusOnTask = (taskId: string) => {
     setActiveTaskId(taskId);
     navigate('/app/focus');

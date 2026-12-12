@@ -5,7 +5,7 @@ import { useSettings } from '../../contexts/SettingsContext';
 import { Modal, ModalHeader } from '../ui/Modal';
 import { Avatar } from './Avatar';
 import { avatarPresets, presetAvatarValue, resolveAvatar, PRESET_PREFIX } from '../../data/avatars';
-import { sanitizeText, sanitizeEmail, isValidEmail, sanitizeAvatarUrl } from '../../utils/sanitize';
+import { sanitizeText, sanitizeName, sanitizeEmail, isValidEmail, sanitizeAvatarUrl } from '../../utils/sanitize';
 
 const AVATAR_SIZE = 256;
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // 8MB
@@ -24,7 +24,7 @@ export function EditProfileSheet({ profile, onClose }: EditProfileSheetProps) {
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl);
   const [avatarError, setAvatarError] = useState('');
 
-  const cleanName = sanitizeText(name, 60);
+  const cleanName = sanitizeName(name, 60);
   const canSave = cleanName.length > 0 && (email.trim().length === 0 || isValidEmail(sanitizeEmail(email)));
   const activePreset = resolveAvatar(avatarUrl).preset;
   const isCustomAvatar = !avatarUrl.trim().startsWith(PRESET_PREFIX);
@@ -90,7 +90,7 @@ export function EditProfileSheet({ profile, onClose }: EditProfileSheetProps) {
   };
 
   const handleSave = () => {
-    const cleanName = sanitizeText(name, 60);
+    const cleanName = sanitizeName(name, 60);
     if (!cleanName) return;
     updateProfile({
       name: cleanName,

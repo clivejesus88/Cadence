@@ -14,7 +14,7 @@ import { avatarPresets, presetAvatarValue } from '../data/avatars';
 import { updateProfile as persistProfile } from '../db/repo';
 import { scheduleSync } from '../db/sync';
 import { hasChosenAvatar, markAppTourPending, markAvatarChosen } from '../utils/onboarding';
-import { sanitizeText } from '../utils/sanitize';
+import { sanitizeName, sanitizeText } from '../utils/sanitize';
 
 const HERO_IMAGE_URL = "/2db10ed4-907b-405f-a887-1dfb58489242.jpg";
 const HERO_BLUR_URL = "/hero-blur.jpg";
@@ -86,7 +86,7 @@ export function OnboardingFlow() {
   };
 
   const finishAvatarChoice = async () => {
-    const name = sanitizeText(displayName, 60);
+    const name = sanitizeName(displayName, 60);
     if (!user || !selectedAvatar || !name || avatarSaving) return;
     setAvatarSaving(true);
     setAvatarError('');

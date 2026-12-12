@@ -7,7 +7,7 @@ import { seedIfEmpty } from '../db/seed';
 import { detectTimezone } from '../utils/timezone';
 import { syncPushSubscription } from '../utils/push';
 import { consume, reset, formatRetry, AUTH_LIMIT } from '../utils/rateLimit';
-import { isValidEmail, sanitizeEmail, sanitizeText } from '../utils/sanitize';
+import { isValidEmail, sanitizeEmail, sanitizeName } from '../utils/sanitize';
 
 export interface AppUser {
   id: string;
@@ -30,7 +30,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function toAppUser(user: User): AppUser {
-  const metaName = sanitizeText(user.user_metadata?.name, 60);
+  const metaName = sanitizeName(user.user_metadata?.name, 60);
   return {
     id: user.id,
     email: user.email ?? '',
@@ -43,7 +43,7 @@ async function applyUserSession(user: User): Promise<void> {
   setSyncUserId(user.id);
   await adoptLocalData(user.id);
 
-  const metaName = sanitizeText(user.user_metadata?.name, 60);
+  const metaName = sanitizeName(user.user_metadata?.name, 60);
   await updateProfile({ name: metaName, email: sanitizeEmail(user.email), timezone: detectTimezone() });
 
   void syncPushSubscription(user.id).catch((error) => {
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (email: string, password: string, name: string): Promise<{ needsConfirmation: boolean }> => {
     if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
     const cleanEmail = sanitizeEmail(email);
-    const cleanName = sanitizeText(name, 60);
+    const cleanName = sanitizeName(name, 60);
     if (!isValidEmail(cleanEmail) || !cleanName || password.length < 6 || password.length > 72) {
       throw new Error('Enter a valid email, a name, and a password between 6 and 72 characters.');
     }

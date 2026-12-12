@@ -24,6 +24,11 @@ export function sanitizeText(input: unknown, maxLength = 120): string {
     .slice(0, maxLength);
 }
 
+export function sanitizeName(input: unknown, maxLength = 60): string {
+  const value = sanitizeText(input, maxLength).toLowerCase();
+  return `${value.charAt(0).toUpperCase()}${value.slice(1)}`.slice(0, maxLength);
+}
+
 // Longer body-like text (e.g. future notes). Keeps single newlines.
 export function sanitizeMultiline(input: unknown, maxLength = 2000): string {
   if (typeof input !== 'string') return '';
