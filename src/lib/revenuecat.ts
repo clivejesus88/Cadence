@@ -1,6 +1,7 @@
 import { Purchases } from '@revenuecat/purchases-js';
+import { runtimeEnv } from './runtimeEnv';
 
-const apiKey = import.meta.env.VITE_REVENUECAT_WEB_API_KEY?.trim() ?? '';
+const apiKey = runtimeEnv.revenueCatWebApiKey.trim();
 
 export function isRevenueCatConfigured(): boolean {
   return apiKey.length > 0;

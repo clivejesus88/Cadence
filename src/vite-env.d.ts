@@ -10,3 +10,15 @@ interface ImportMetaEnv {
   readonly POSTHOG_KEY?: string;
   readonly POSTHOG_HOST?: string;
 }
+
+declare namespace NodeJS {
+  interface ProcessEnv {
+    readonly EXPO_PUBLIC_SUPABASE_URL?: string;
+    readonly EXPO_PUBLIC_SUPABASE_ANON_KEY?: string;
+    readonly EXPO_PUBLIC_VAPID_PUBLIC_KEY?: string;
+    readonly EXPO_PUBLIC_SENTRY_DSN?: string;
+    readonly EXPO_PUBLIC_REVENUECAT_WEB_API_KEY?: string;
+    readonly EXPO_PUBLIC_POSTHOG_KEY?: string;
+    readonly EXPO_PUBLIC_POSTHOG_HOST?: string;
+  }
+}

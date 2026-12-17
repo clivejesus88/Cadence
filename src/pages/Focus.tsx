@@ -12,6 +12,7 @@ import { PlaybackLevel } from '../types/sound';
 import { PlaybackStatus, setSoundLevel, startSound, stopSound } from '../utils/audio';
 import { hasPremiumAccess, FeatureKey } from '../utils/premium';
 import { setFocusSessionActive } from '../pwa';
+import { useNativeBlocker } from '../contexts/NativeBlockerContext';
 import { trackAnalyticsEvent } from '../lib/analytics';
 import {
   notifySessionStarted,
@@ -29,6 +30,7 @@ const MIN_LOGGABLE_SECONDS = 60; // ending almost instantly shouldn't count as a
 
 export function Focus() {
   const navigate = useNavigate();
+  const nativeBlocker = useNativeBlocker();
   const { logSession, activeTaskId, tasks } = useAppData();
   const { preferences, profile } = useSettings();
   const premiumAccess = hasPremiumAccess(profile);
@@ -95,6 +97,21 @@ export function Focus() {
     setFocusSessionActive(phase === 'running');
     return () => setFocusSessionActive(false);
   }, [phase]);
+
+  useEffect(() => {
+    if (!nativeBlocker) return;
+    const active = phase === 'running' && sessionType === 'focus' && blockingEnabled;
+    void nativeBlocker.setFocusActive(active).catch((error: unknown) => {
+      console.error('[native-blocker] Failed to update focus state:', error);
+    });
+    return () => {
+      if (active) {
+        void nativeBlocker.setFocusActive(false).catch((error: unknown) => {
+          console.error('[native-blocker] Failed to end native focus blocking:', error);
+        });
+      }
+    };
+  }, [nativeBlocker, phase, sessionType, blockingEnabled]);
 
   useEffect(() => {
     if (!shieldActive) {

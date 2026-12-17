@@ -10,6 +10,7 @@
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.1",
     "expo-status-bar": "~58.0.6",
+    "kade-android-blocker": "file:modules/kade-android-blocker",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -22,11 +23,16 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "start": "expo start --tunnel",
+    "prestart": "npm run build:web-assets",
+    "android": "expo run:android",
+    "preandroid": "npm run build:web-assets",
+    "ios": "expo run:ios",
+    "preios": "npm run build:web-assets",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "preweb": "npm run build:web-assets",
+    "typecheck": "tsc --noEmit",
+    "build:web-assets": "node scripts/build-web-assets.mjs"
   },
   "private": true
 }

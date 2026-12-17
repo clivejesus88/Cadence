@@ -1,3 +1,5 @@
+import { runtimeEnv } from './runtimeEnv';
+
 type PostHogClient = typeof import('posthog-js').default;
 type AnalyticsAction =
   | { type: 'identify'; userId: string }
@@ -24,14 +26,14 @@ function runOrQueue(action: AnalyticsAction): void {
 
 export function initializeAnalytics(): void {
   if (initializationStarted) return;
-  const projectKey = import.meta.env.POSTHOG_KEY?.trim();
+  const projectKey = runtimeEnv.posthogKey.trim();
   if (!projectKey) return;
 
   initializationStarted = true;
   void import('posthog-js')
     .then(({ default: posthog }) => {
       posthog.init(projectKey, {
-        api_host: import.meta.env.POSTHOG_HOST?.trim() || 'https://us.i.posthog.com',
+        api_host: runtimeEnv.posthogHost.trim(),
         autocapture: false,
         capture_pageview: false,
         capture_pageleave: false,

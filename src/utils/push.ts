@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { runtimeEnv } from '../lib/runtimeEnv';
 
-const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '';
+const VAPID_PUBLIC_KEY = runtimeEnv.vapidPublicKey;
 
 export function pushSupported(): boolean {
   return (

@@ -9,6 +9,7 @@ import { sanitizeDomains } from '../utils/sanitize';
 import { ToggleSwitch } from '../components/profile/ToggleSwitch';
 import { UpgradeSheet } from '../components/premium/UpgradeSheet';
 import { Modal, ModalHeader } from '../components/ui/Modal';
+import { NativeBlockerPanel } from '../components/blocking/NativeBlockerPanel';
 
 const dayLabels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const kindOptions: { kind: BlockingRuleKind; label: string; icon: typeof SmartphoneIcon }[] = [
@@ -35,7 +36,7 @@ function ruleTitle(rule: BlockingRule): string {
 }
 
 function ruleSummary(rule: BlockingRule): string {
-  if (rule.kind === 'app') return 'Reminds you to keep these closed during focus';
+  if (rule.kind === 'app') return 'Blocks these apps during Android focus sessions';
   if (rule.kind === 'website') return 'Reminds you to keep these tabs closed';
   const days = (rule.days ?? []).map((d) => dayLabels[d]).join(', ');
   const window = rule.start && rule.end ? `${rule.start}–${rule.end}` : 'any time';
@@ -72,8 +73,10 @@ export function BlockingRules() {
       {premiumAccess ?
       <>
         <p className="mt-2 text-sm text-neutral-400">
-          Kade can't close other apps for you — but it can remind you what you chose to avoid, by app, schedule, or website.
+          Choose apps, schedules, or websites to avoid. Android can enforce app rules during focus; on the web, rules are reminders.
         </p>
+
+        <NativeBlockerPanel />
 
         <section className="mt-6 lg:mt-8">
           <div className="flex items-center justify-between mb-3">

@@ -1,5 +1,6 @@
 import * as React from "react";
 import * as Sentry from "@sentry/react";
+import { runtimeEnv } from "./lib/runtimeEnv";
 import {
   createRoutesFromChildren,
   matchRoutes,
@@ -8,7 +9,7 @@ import {
 } from "react-router-dom";
 
 Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
+  dsn: runtimeEnv.sentryDsn,
   integrations: [
     Sentry.reactRouterBrowserTracingIntegration({
       useEffect: React.useEffect,

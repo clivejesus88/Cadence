@@ -8,13 +8,12 @@
     "userInterfaceStyle": "dark",
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      "./plugins/withKadeAccessibilityService"
     ],
     "icon": "./assets/icon.png",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
+      "package": "app.kade.focus",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,6 +21,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
+    },
+    "ios": {
+      "supportsTablet": true
     },
     "web": {
       "favicon": "./assets/favicon.png"

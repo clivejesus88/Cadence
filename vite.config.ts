@@ -5,11 +5,21 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const publicEnv = {
+    EXPO_PUBLIC_SUPABASE_URL: env.VITE_SUPABASE_URL || '',
+    EXPO_PUBLIC_SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY || '',
+    EXPO_PUBLIC_VAPID_PUBLIC_KEY: env.VITE_VAPID_PUBLIC_KEY || '',
+    EXPO_PUBLIC_SENTRY_DSN: env.VITE_SENTRY_DSN || '',
+    EXPO_PUBLIC_REVENUECAT_WEB_API_KEY: env.VITE_REVENUECAT_WEB_API_KEY || '',
+    EXPO_PUBLIC_POSTHOG_KEY: env.POSTHOG_KEY || '',
+    EXPO_PUBLIC_POSTHOG_HOST: env.POSTHOG_HOST || 'https://us.i.posthog.com'
+  }
 
   return {
     define: {
-      'import.meta.env.POSTHOG_KEY': JSON.stringify(env.POSTHOG_KEY || ''),
-      'import.meta.env.POSTHOG_HOST': JSON.stringify(env.POSTHOG_HOST || 'https://us.i.posthog.com')
+      ...Object.fromEntries(
+        Object.entries(publicEnv).map(([key, value]) => [`process.env.${key}`, JSON.stringify(value)])
+      )
     },
     plugins: [
       react(),

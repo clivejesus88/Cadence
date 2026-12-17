@@ -11,6 +11,8 @@ import { AnalyticsTracker } from './components/AnalyticsTracker';
 import { AppLayout } from './components/layout/AppLayout';
 import { AppTourProvider } from './components/onboarding/AppTour';
 import { AuthPageSkeleton, OnboardingPageSkeleton, PageSkeleton } from './components/ui/LoadingSkeleton';
+import { useNativeBlocker } from './contexts/NativeBlockerContext';
+import { useSettings } from './contexts/SettingsContext';
 
 const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
 const OnboardingFlow = lazy(() => import('./pages/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })));
@@ -86,6 +88,20 @@ function ErrorFallback() {
   );
 }
 
+function NativeBlockerRulesSync() {
+  const { preferences } = useSettings();
+  const blocker = useNativeBlocker();
+
+  useEffect(() => {
+    if (!blocker) return;
+    void blocker.syncRules(preferences.blockingRules).catch((error: unknown) => {
+      console.error('[native-blocker] Failed to sync distraction rules:', error);
+    });
+  }, [blocker, preferences.blockingRules]);
+
+  return null;
+}
+
 export function App() {
   return (
     <Sentry.ErrorBoundary fallback={<ErrorFallback />}>
@@ -93,6 +109,7 @@ export function App() {
         <AuthProvider>
           <SettingsProvider>
             <AppDataProvider>
+              <NativeBlockerRulesSync />
               <div className="h-[100dvh] w-full overflow-hidden bg-ink-950">
                 <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <AnalyticsTracker />

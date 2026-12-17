@@ -26,6 +26,14 @@ npm run dev               # http://localhost:5173
 If `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are unset, the app runs in
 local-only mode (no accounts, no sync).
 
+### Expo mobile app
+
+The Expo app is in [`apps/mobile`](./apps/mobile/README.md) and renders the
+existing web app and styles through Expo DOM so its UI stays shared. Use
+`npm run mobile` to start Metro or `npm run mobile:android` to build/run the
+custom Android app. Expo Go can show the UI but does not include the native
+Android app-blocking service; see the mobile README for setup and limitations.
+
 ### PostHog analytics
 
 Create a PostHog Cloud project on the free plan, then set `POSTHOG_KEY` to
