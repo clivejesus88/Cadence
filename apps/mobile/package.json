@@ -1,22 +1,14 @@
 {
-  "name": "mobile",
+  "name": "kade-mobile",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
-    "@expo/metro-runtime": "~58.0.19",
     "expo": "~58.1.4",
-    "expo-constants": "~58.0.16",
-    "expo-haptics": "~58.0.8",
-    "expo-linking": "~58.0.17",
-    "expo-router": "~58.1.1",
     "expo-status-bar": "~58.0.6",
-    "kade-android-blocker": "file:modules/kade-android-blocker",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
     "react-native": "0.88.2",
-    "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.31.0",
-    "react-native-web": "^0.21.4"
+    "react-native-webview": "14.0.1",
+    "kade-android-blocker": "file:modules/kade-android-blocker"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
@@ -24,15 +16,9 @@
   },
   "scripts": {
     "start": "expo start --tunnel",
-    "prestart": "npm run build:web-assets",
-    "android": "expo run:android",
-    "preandroid": "npm run build:web-assets",
-    "ios": "expo run:ios",
-    "preios": "npm run build:web-assets",
-    "web": "expo start --web",
-    "preweb": "npm run build:web-assets",
-    "typecheck": "tsc --noEmit",
-    "build:web-assets": "node scripts/build-web-assets.mjs"
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
   },
   "private": true
 }

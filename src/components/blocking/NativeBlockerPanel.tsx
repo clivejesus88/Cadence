@@ -78,7 +78,7 @@ export function NativeBlockerPanel() {
                 ? !currentStatus.available
                   ? 'A custom Android build is required; this feature is not available in Expo Go.'
                   : currentStatus.accessibilityEnabled
-                    ? 'Android permission is enabled. App names and rules stay on this device.'
+                    ? 'Android permission is enabled. Foreground checks stay on this device.'
                     : 'Set up Android Accessibility access to enforce your app rules.'
                 : 'Device-level enforcement is available in the Android app; web rules remain reminders.'}
             </p>
@@ -117,7 +117,8 @@ export function NativeBlockerPanel() {
           </p>
           <p>
             Kade reads only the foreground app’s package name. It does not read screen text,
-            record keystrokes, or send app-usage data to a server. Rules are stored on this device.
+            record keystrokes, or send app-usage data to a server. Rule settings continue to follow
+            your existing Kade account-sync preferences.
           </p>
           <p>You can turn the permission off at any time in Android Settings.</p>
         </div>

@@ -2,25 +2,20 @@
   "expo": {
     "name": "Kade",
     "slug": "kade-mobile",
-    "version": "1.0.0",
     "scheme": "kade",
+    "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "plugins": [
-      "expo-router",
-      "expo-status-bar",
-      "./plugins/withKadeAccessibilityService"
-    ],
     "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "plugins": ["./plugins/withKadeAccessibilityService"],
     "android": {
       "package": "app.kade.focus",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0a0d10",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      }
     },
     "ios": {
       "supportsTablet": true
