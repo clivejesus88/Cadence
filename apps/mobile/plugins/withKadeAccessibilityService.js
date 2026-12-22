@@ -8,6 +8,7 @@ const {
 } = require('expo/config-plugins');
 
 const serviceName = 'expo.modules.kadeblocker.KadeAccessibilityService';
+const blockedActivityName = 'expo.modules.kadeblocker.BlockedActivity';
 
 function withKadeAccessibilityService(config) {
   config = withAndroidManifest(config, (modConfig) => {
@@ -40,6 +41,19 @@ function withKadeAccessibilityService(config) {
             },
           },
         ],
+      });
+    }
+
+    application.activity ??= [];
+    if (!application.activity.some((activity) => activity.$?.['android:name'] === blockedActivityName)) {
+      application.activity.push({
+        $: {
+          'android:name': blockedActivityName,
+          'android:exported': 'false',
+          'android:excludeFromRecents': 'true',
+          'android:launchMode': 'singleTop',
+          'android:theme': '@android:style/Theme.Material.NoActionBar',
+        },
       });
     }
 

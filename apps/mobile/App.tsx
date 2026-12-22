@@ -2,6 +2,7 @@ import { ComponentType, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { Animated, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Updates from 'expo-updates';
 import type { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 import type { WebViewErrorEvent, WebViewHttpErrorEvent } from 'react-native-webview/lib/WebViewTypes';
 import { WebView } from 'react-native-webview';
@@ -67,6 +68,9 @@ function responseScript(response: { id: string; result?: unknown; error?: string
 
 export default function App() {
   const webViewRef = useRef<any>(null);
+  const { isUpdateAvailable, isUpdatePending } = Updates.useUpdates();
+  const updateReloadScheduled = useRef(false);
+  const updateDownloadStarted = useRef(false);
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -77,6 +81,27 @@ export default function App() {
   useEffect(() => {
     void SplashScreen.preventAutoHideAsync().catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!isUpdateAvailable || isUpdatePending || updateDownloadStarted.current) return;
+    updateDownloadStarted.current = true;
+    void Updates.fetchUpdateAsync().catch((error: unknown) => {
+      updateDownloadStarted.current = false;
+      console.warn('[updates] Could not download update:', error);
+    });
+  }, [isUpdateAvailable, isUpdatePending]);
+
+  useEffect(() => {
+    if (!isUpdatePending || updateReloadScheduled.current) return;
+    updateReloadScheduled.current = true;
+    const timeout = setTimeout(() => {
+      void Updates.reloadAsync().catch((error: unknown) => {
+        updateReloadScheduled.current = false;
+        console.warn('[updates] Could not apply update:', error);
+      });
+    }, 1000);
+    return () => clearTimeout(timeout);
+  }, [isUpdatePending]);
 
   useEffect(() => {
     if (!loading || loadError) {

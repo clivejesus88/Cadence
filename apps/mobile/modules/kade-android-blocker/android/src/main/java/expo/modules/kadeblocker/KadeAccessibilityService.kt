@@ -1,6 +1,7 @@
 package expo.modules.kadeblocker
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 import org.json.JSONArray
 
@@ -38,7 +39,17 @@ class KadeAccessibilityService : AccessibilityService() {
       false
     }
 
-    if (blocked) performGlobalAction(GLOBAL_ACTION_HOME)
+    if (blocked) {
+      val intent = Intent(this, BlockedActivity::class.java).apply {
+        addFlags(
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP,
+        )
+        putExtra("blocked_package", packageName)
+      }
+      startActivity(intent)
+    }
   }
 
   override fun onInterrupt() = Unit
