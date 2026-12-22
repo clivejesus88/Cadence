@@ -30,7 +30,10 @@
     },
     "ios": {
       "bundleIdentifier": "app.kade.focus",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
