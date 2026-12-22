@@ -1,7 +1,7 @@
 import { ComponentType, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { ActivityIndicator, Animated, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 import type { WebViewErrorEvent, WebViewHttpErrorEvent } from 'react-native-webview/lib/WebViewTypes';
 import { WebView } from 'react-native-webview';
@@ -70,7 +70,7 @@ export default function App() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [overlayVisible, setOverlayVisible] = useState(true);
+  const [overlayVisible, setOverlayVisible] = useState(false);
   const overlayOpacity = useRef(new Animated.Value(1)).current;
   const initialLoadComplete = useRef(false);
 
@@ -85,16 +85,13 @@ export default function App() {
   }, [loadError, loading]);
 
   useEffect(() => {
-    if (loading || loadError) {
+    if (loadError) {
       overlayOpacity.setValue(1);
       setOverlayVisible(true);
       return;
     }
-    Animated.timing(overlayOpacity, {
-      toValue: 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start(() => setOverlayVisible(false));
+    setOverlayVisible(false);
+    overlayOpacity.setValue(0);
   }, [loadError, loading, overlayOpacity]);
 
   useEffect(() => {
@@ -169,8 +166,7 @@ export default function App() {
     setLoadError(null);
     initialLoadComplete.current = false;
     setLoading(true);
-    setOverlayVisible(true);
-    overlayOpacity.setValue(1);
+    setOverlayVisible(false);
     webViewRef.current?.reload();
   };
 
@@ -216,20 +212,11 @@ export default function App() {
       />
       {overlayVisible && (
         <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
-          {loading && !loadError ? (
-            <>
-              <ActivityIndicator color="#fb923c" />
-              <Text style={styles.message}>Loading Kade…</Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.title}>Couldn’t load Kade</Text>
-              <Text style={styles.message}>{loadError}</Text>
-              <Pressable onPress={retry} style={styles.retryButton}>
-                <Text style={styles.retryText}>Try again</Text>
-              </Pressable>
-            </>
-          )}
+          <Text style={styles.title}>Couldn’t load Kade</Text>
+          <Text style={styles.message}>{loadError}</Text>
+          <Pressable onPress={retry} style={styles.retryButton}>
+            <Text style={styles.retryText}>Try again</Text>
+          </Pressable>
         </Animated.View>
       )}
     </View>
