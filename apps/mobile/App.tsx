@@ -10,7 +10,22 @@ import * as KadeBlocker from './modules/kade-android-blocker/src';
 // this Expo/React Native toolchain, at the component boundary.
 const WebViewComponent = WebView as unknown as ComponentType<any>;
 
-const webAppUrl = process.env.EXPO_PUBLIC_WEB_APP_URL?.trim() || 'https://kadestudy.cc';
+function getWebAppEntryUrl(): string {
+  const configured = process.env.EXPO_PUBLIC_WEB_APP_URL?.trim();
+  const fallback = 'https://app.kadestudy.cc/';
+  try {
+    const url = new URL(configured || fallback);
+    if (!url.hostname) throw new Error('Invalid web app URL');
+    url.pathname = '/';
+    url.search = '';
+    url.hash = '';
+    return url.toString();
+  } catch {
+    return fallback;
+  }
+}
+
+const webAppUrl = getWebAppEntryUrl();
 
 type BridgeRequest = {
   type: 'kade-native-blocker';

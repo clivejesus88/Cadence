@@ -13,6 +13,8 @@ import { AppTourProvider } from './components/onboarding/AppTour';
 import { AuthPageSkeleton, OnboardingPageSkeleton, PageSkeleton } from './components/ui/LoadingSkeleton';
 import { useNativeBlocker } from './contexts/NativeBlockerContext';
 import { useSettings } from './contexts/SettingsContext';
+import { useAuth } from './contexts/AuthContext';
+import { hasChosenAvatar, isReturningUser } from './utils/onboarding';
 
 const SentryRoutes = Sentry.wrapReactRouterRouting(Routes);
 const OnboardingFlow = lazy(() => import('./pages/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow })));
@@ -32,6 +34,26 @@ const InstallPrompt = lazy(() => import('./components/pwa/InstallPrompt').then((
 function NotFoundRedirect() {
   const location = useLocation();
   return <Navigate to={location.pathname.startsWith('/app') ? '/app/home' : '/'} replace />;
+}
+
+function EntryRoute() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <OnboardingPageSkeleton />;
+  if (user) {
+    if (hasChosenAvatar(user.id)) return <Navigate to="/app/home" replace />;
+    return (
+      <Suspense fallback={<OnboardingPageSkeleton />}>
+        <OnboardingFlow />
+      </Suspense>
+    );
+  }
+  if (isReturningUser()) return <Navigate to="/sign-in" replace />;
+  return (
+    <Suspense fallback={<OnboardingPageSkeleton />}>
+      <OnboardingFlow />
+    </Suspense>
+  );
 }
 
 function SignInRoute() {
@@ -117,11 +139,7 @@ export function App() {
               <SentryRoutes>
                 <Route
                   path="/"
-                  element={
-                    <Suspense fallback={<OnboardingPageSkeleton />}>
-                      <OnboardingFlow />
-                    </Suspense>
-                  }
+                  element={<EntryRoute />}
                 />
                 <Route
                   path="/sign-in"

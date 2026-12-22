@@ -13,7 +13,7 @@ import { Avatar } from '../components/profile/Avatar';
 import { avatarPresets, presetAvatarValue } from '../data/avatars';
 import { updateProfile as persistProfile } from '../db/repo';
 import { scheduleSync } from '../db/sync';
-import { hasChosenAvatar, markAppTourPending, markAvatarChosen } from '../utils/onboarding';
+import { hasChosenAvatar, markAppTourPending, markAvatarChosen, markReturningUser } from '../utils/onboarding';
 import { sanitizeName, sanitizeText } from '../utils/sanitize';
 import { trackAnalyticsEvent } from '../lib/analytics';
 
@@ -105,16 +105,16 @@ export function OnboardingFlow() {
       setAvatarSaving(false);
     }
   };
-  const next = () => setStep((s) => Math.min(s + 1, 5));
+  const next = () => {
+    if (step === 0) markReturningUser();
+    setStep((s) => Math.min(s + 1, 5));
+  };
 
   if (step === 0) {
     return (
       <div className="relative flex min-h-[100dvh] w-full flex-col justify-end overflow-x-hidden overflow-y-auto bg-ink-950 md:flex-row md:justify-start">
         <div className="absolute inset-0 md:relative md:inset-auto md:h-[100dvh] md:w-[54%] md:flex-shrink-0">
-        <motion.img
-          initial={{ scale: 1.02, opacity: 0.9 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 1.2, ease: 'easeOut' }}
+        <img
           src={HERO_IMAGE_URL}
           alt=""
           aria-hidden="true"
@@ -129,10 +129,7 @@ export function OnboardingFlow() {
           <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-ember-300/90 md:mb-7">
             A calmer way to focus
           </p>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5, ease: 'easeOut' }}
+          <div
             role="img"
             aria-label="Kade"
             className="flex items-center justify-center gap-0.5">
@@ -145,22 +142,16 @@ export function OnboardingFlow() {
             <span aria-hidden="true" className="font-sans text-5xl font-bold leading-none tracking-tight text-white sm:text-6xl md:text-7xl">
               ade
             </span>
-          </motion.div>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.5, ease: 'easeOut' }}
+          </div>
+          <p
             className="mt-3 text-sm text-neutral-300 sm:text-base md:mt-4 md:text-lg">
             Turn study plans into focused sessions.
-          </motion.p>
-          <motion.button
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.5, ease: 'easeOut' }}
+          </p>
+          <button
             onClick={next}
             className="mt-8 w-full rounded-full border border-white/80 bg-white py-4 text-[15px] font-semibold text-ink-950 shadow-[0_12px_36px_rgba(0,0,0,0.28)] transition-[transform,background-color,box-shadow] duration-150 ease-out hover:bg-neutral-100 active:scale-[0.98] sm:mt-10 md:max-w-sm">
             Get Started
-          </motion.button>
+          </button>
           <p className="mt-4 text-xs text-neutral-400/90 md:mt-5">
             Small steps. Steadier focus.
           </p>

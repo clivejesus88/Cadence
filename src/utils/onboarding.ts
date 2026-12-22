@@ -1,6 +1,23 @@
 const AVATAR_CHOICE_KEY_PREFIX = 'cadence:avatar-selected:';
 const APP_TOUR_KEY_PREFIX = 'kade:app-tour-completed:';
 const APP_TOUR_PENDING_KEY_PREFIX = 'kade:app-tour-pending:';
+const RETURNING_USER_KEY = 'kade:returning-user';
+
+export function markReturningUser(): void {
+  try {
+    localStorage.setItem(RETURNING_USER_KEY, '1');
+  } catch {
+    // Storage can be unavailable in restricted/private contexts.
+  }
+}
+
+export function isReturningUser(): boolean {
+  try {
+    return localStorage.getItem(RETURNING_USER_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export function hasChosenAvatar(userId: string | null | undefined): boolean {
   if (!userId) return false;
@@ -13,6 +30,7 @@ export function hasChosenAvatar(userId: string | null | undefined): boolean {
 
 export function markAvatarChosen(userId: string): void {
   localStorage.setItem(`${AVATAR_CHOICE_KEY_PREFIX}${userId}`, '1');
+  markReturningUser();
 }
 
 export function hasCompletedAppTour(userId: string | null | undefined): boolean {

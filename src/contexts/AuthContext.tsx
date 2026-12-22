@@ -8,6 +8,7 @@ import { detectTimezone } from '../utils/timezone';
 import { syncPushSubscription } from '../utils/push';
 import { consume, reset, formatRetry, AUTH_LIMIT } from '../utils/rateLimit';
 import { isValidEmail, sanitizeEmail, sanitizeName } from '../utils/sanitize';
+import { markReturningUser } from '../utils/onboarding';
 import {
   identifyAnalyticsUser,
   resetAnalyticsIdentity,
@@ -155,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       throw ageError;
     }
+    markReturningUser();
     setRecoveryMode(false);
     reset('auth');
     trackAnalyticsEvent('account_signed_in');
@@ -189,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
     if (error) throw error;
+    markReturningUser();
     if (data.user && data.session && data.user.email_confirmed_at) {
       const { error: ageError } = await supabase.rpc('set_user_age_verification', { p_date_of_birth: dateOfBirth });
       if (ageError) {
