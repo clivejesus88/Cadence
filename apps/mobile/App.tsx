@@ -2,6 +2,7 @@ import { ComponentType, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
+import type { WebViewErrorEvent, WebViewHttpErrorEvent } from 'react-native-webview/lib/WebViewTypes';
 import { WebView } from 'react-native-webview';
 import * as KadeBlocker from './modules/kade-android-blocker/src';
 
@@ -113,20 +114,20 @@ export default function App() {
         sharedCookiesEnabled
         thirdPartyCookiesEnabled
         allowsBackForwardNavigationGestures
-        onMessage={(event) => void onMessage(event)}
-        onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)}
+        onMessage={(event: WebViewMessageEvent) => void onMessage(event)}
+        onNavigationStateChange={(state: WebViewNavigation) => setCanGoBack(state.canGoBack)}
         onShouldStartLoadWithRequest={handleNavigation}
         onLoadStart={() => {
           setLoadError(null);
           setLoading(true);
         }}
         onLoadEnd={() => setLoading(false)}
-        onError={(event) => {
+        onError={(event: WebViewErrorEvent) => {
           console.error('[webview] Failed to load Kade:', event.nativeEvent);
           setLoadError('Kade could not connect. Check your connection and try again.');
           setLoading(false);
         }}
-        onHttpError={(event) => {
+        onHttpError={(event: WebViewHttpErrorEvent) => {
           if (event.nativeEvent.statusCode >= 500) {
             console.error('[webview] Kade returned an HTTP error:', event.nativeEvent.statusCode);
           }
