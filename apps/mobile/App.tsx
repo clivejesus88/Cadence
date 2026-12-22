@@ -72,16 +72,17 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [overlayVisible, setOverlayVisible] = useState(true);
   const overlayOpacity = useRef(new Animated.Value(1)).current;
+  const initialLoadComplete = useRef(false);
 
   useEffect(() => {
     void SplashScreen.preventAutoHideAsync().catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    if (!loading) {
+    if (!loading || loadError) {
       void SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [loading]);
+  }, [loadError, loading]);
 
   useEffect(() => {
     if (loading || loadError) {
@@ -166,7 +167,10 @@ export default function App() {
 
   const retry = () => {
     setLoadError(null);
+    initialLoadComplete.current = false;
     setLoading(true);
+    setOverlayVisible(true);
+    overlayOpacity.setValue(1);
     webViewRef.current?.reload();
   };
 
@@ -194,14 +198,18 @@ export default function App() {
         onNavigationStateChange={(state: WebViewNavigation) => setCanGoBack(state.canGoBack)}
         onShouldStartLoadWithRequest={handleNavigation}
         onLoadStart={() => {
-          setLoadError(null);
-          setLoading(true);
+          if (!initialLoadComplete.current) setLoading(true);
         }}
-        onLoadEnd={() => setLoading(false)}
+        onLoadEnd={() => {
+          initialLoadComplete.current = true;
+          setLoading(false);
+        }}
         onError={(event: WebViewErrorEvent) => {
           console.error('[webview] Failed to load Kade:', event.nativeEvent);
-          setLoadError('Kade could not connect. Check your connection and try again.');
-          setLoading(false);
+          if (!initialLoadComplete.current) {
+            setLoadError('Kade could not connect. Check your connection and try again.');
+            setLoading(false);
+          }
         }}
         onHttpError={(event: WebViewHttpErrorEvent) => {
           if (event.nativeEvent.statusCode >= 500) {
