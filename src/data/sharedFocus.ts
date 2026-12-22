@@ -55,7 +55,7 @@ export async function loadSharedFocusRoom(sessionId: string): Promise<{
   const client = getClient();
   const [sessionResult, participantResult, taskResult] = await Promise.all([
     client.from('shared_focus_sessions')
-      .select('id, invite_code, host_id, title, target_seconds, status, started_at, elapsed_seconds')
+      .select('id, invite_code, host_id, title, target_seconds, status, started_at, elapsed_seconds, expires_at')
       .eq('id', sessionId)
       .single(),
     client.from('shared_focus_participants')
@@ -126,6 +126,14 @@ export async function updateSharedFocusTask(taskId: string, completed: boolean):
 export async function leaveSharedFocusSession(sessionId: string): Promise<void> {
   const { error } = await getClient().rpc('leave_shared_focus_session', {
     p_session_id: sessionId
+  });
+  throwOnError(error);
+}
+
+export async function removeSharedFocusParticipant(sessionId: string, userId: string): Promise<void> {
+  const { error } = await getClient().rpc('remove_shared_focus_participant', {
+    p_session_id: sessionId,
+    p_user_id: userId
   });
   throwOnError(error);
 }

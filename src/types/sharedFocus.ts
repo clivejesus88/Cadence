@@ -9,6 +9,7 @@ export interface SharedFocusSession {
   status: SharedFocusStatus;
   started_at: string | null;
   elapsed_seconds: number;
+  expires_at: string;
 }
 
 export interface SharedFocusParticipant {

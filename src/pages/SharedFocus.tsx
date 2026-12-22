@@ -29,6 +29,7 @@ import {
   leaveSharedFocusSession,
   loadSharedFocusRoom,
   recordSharedFocusCompletion,
+  removeSharedFocusParticipant,
   subscribeToSharedFocusSession,
   updateSharedFocusTask
 } from '../data/sharedFocus';
@@ -277,6 +278,20 @@ export function SharedFocus() {
     }
   };
 
+  const removeParticipant = async (participant: SharedFocusParticipant) => {
+    if (!session) return;
+    setBusy(true);
+    setError('');
+    try {
+      await removeSharedFocusParticipant(session.id, participant.user_id);
+      await reloadRoom(session.id);
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : 'Could not remove that participant.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) {
     return <div className="min-h-[60dvh]"><PageSkeleton variant="shared" /></div>;
   }
@@ -501,9 +516,36 @@ export function SharedFocus() {
           <button
             type="button"
             onClick={() => void copyInvite()}
+            disabled={Date.parse(session.expires_at) <= Date.now()}
             className="glass-strong flex items-center justify-center gap-2 rounded-2xl px-4 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/[0.08] active:scale-[0.99]">
             <Link2Icon className="h-4 w-4 text-ember-400" /> Copy invite link
           </button>
+          <p className="text-center text-[11px] text-neutral-500">
+            Invite expires {new Date(session.expires_at).toLocaleString()}
+          </p>
+
+          {isHost && activeParticipants.length > 0 && (
+            <div className="glass-strong rounded-3xl p-5">
+              <h2 className="mb-3 text-sm font-semibold text-white">People</h2>
+              <ul className="space-y-2">
+                {activeParticipants.map((participant) => (
+                  <li key={participant.user_id} className="flex items-center gap-3">
+                    <Avatar value={participant.avatar_url} alt={participant.display_name} className="h-8 w-8 rounded-full" />
+                    <span className="min-w-0 flex-1 truncate text-xs text-neutral-300">{participant.display_name}</span>
+                    {participant.user_id !== user?.id && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void removeParticipant(participant)}
+                        className="rounded-lg px-2 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-400/10 disabled:opacity-40">
+                        Remove
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="rounded-3xl border border-ember-400/15 bg-ember-500/[0.08] p-5">
             <p className="text-xs font-semibold text-ember-300">{isHost ? 'You’re hosting' : 'Shared focus'}</p>

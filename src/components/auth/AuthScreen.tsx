@@ -25,6 +25,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState('');
 
@@ -69,7 +70,11 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
           setError('Please enter your name.');
           return;
         }
-        const { needsConfirmation } = await signUp(cleanEmail, password, cleanName);
+        if (!dateOfBirth) {
+          setError('Please enter your date of birth.');
+          return;
+        }
+        const { needsConfirmation } = await signUp(cleanEmail, password, cleanName, dateOfBirth);
         if (needsConfirmation) {
           setPendingConfirmationEmail(cleanEmail);
           setNotice(`We sent a confirmation link to ${cleanEmail}. Confirm it, then sign in.`);
@@ -79,7 +84,11 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
         }
       } else {
         try {
-          await signIn(cleanEmail, password);
+          if (!dateOfBirth) {
+            setError('Please enter your date of birth.');
+            return;
+          }
+          await signIn(cleanEmail, password, dateOfBirth);
         } catch (signInError) {
           if (signInError instanceof Error && signInError.message.includes('confirm your email')) {
             setPendingConfirmationEmail(cleanEmail);
@@ -241,7 +250,20 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
                   />
                 </div>
               </label>}
-
+              {(mode === 'signin' || mode === 'signup') && (
+                <label className="block">
+                  <span className="mb-1.5 block text-xs font-medium text-neutral-400">Date of birth</span>
+                  <input
+                    type="date"
+                    required
+                    max={new Date().toISOString().slice(0, 10)}
+                    value={dateOfBirth}
+                    onChange={(event) => setDateOfBirth(event.target.value)}
+                    aria-label="Date of birth"
+                    className="glass-inset w-full rounded-2xl px-3.5 py-3 text-sm text-white [color-scheme:dark]" />
+                  <span className="mt-1 block text-[11px] text-neutral-500">Used only to verify the minimum age. It is not displayed publicly.</span>
+                </label>
+              )}
               {showPassword && (
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-medium text-neutral-400">

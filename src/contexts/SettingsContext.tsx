@@ -5,6 +5,7 @@ import { updatePreferences, updateProfile as updateProfileRepo } from '../db/rep
 import { scheduleSync } from '../db/sync';
 import { useAuth } from './AuthContext';
 import { UserProfile, Preferences, defaultProfile, defaultPreferences } from '../types/user';
+import { getLeaderboardProfile, saveLeaderboardProfile, validateLeaderboardAlias } from '../utils/leaderboard';
 
 export type { UserProfile, Preferences };
 
@@ -46,7 +47,20 @@ export function SettingsProvider({ children }: {children: ReactNode;}) {
   };
 
   const handleUpdateProfile = (patch: Partial<UserProfile>) => {
-    void updateProfileRepo(patch).then(() => scheduleSync());
+    void updateProfileRepo(patch).then(() => {
+      scheduleSync();
+      if (patch.name && uid) {
+        void (async () => {
+          try {
+            const leaderboardProfile = await getLeaderboardProfile();
+            if (!leaderboardProfile?.optedIn) return;
+            await saveLeaderboardProfile(uid, validateLeaderboardAlias(patch.name!), true);
+          } catch (error) {
+            console.warn('[profile] could not sync leaderboard username:', error);
+          }
+        })();
+      }
+    });
   };
 
   return (

@@ -25,8 +25,8 @@ interface AuthContextValue {
   user: AppUser | null;
   loading: boolean;
   isConfigured: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, name: string) => Promise<{ needsConfirmation: boolean }>;
+  signIn: (email: string, password: string, dateOfBirth: string) => Promise<void>;
+  signUp: (email: string, password: string, name: string, dateOfBirth: string) => Promise<{ needsConfirmation: boolean }>;
   resendConfirmation: (email: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -134,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return initSync();
   }, []);
 
-  const signIn = async (email: string, password: string): Promise<void> => {
+  const signIn = async (email: string, password: string, dateOfBirth: string): Promise<void> => {
     if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
     const cleanEmail = sanitizeEmail(email);
     if (!isValidEmail(cleanEmail) || !password || password.length > 72) {
@@ -150,18 +150,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       throw new Error('Please confirm your email before signing in.');
     }
+    const { error: ageError } = await supabase.rpc('set_user_age_verification', { p_date_of_birth: dateOfBirth });
+    if (ageError) {
+      await supabase.auth.signOut();
+      throw ageError;
+    }
     setRecoveryMode(false);
     reset('auth');
     trackAnalyticsEvent('account_signed_in');
   };
 
-  const signUp = async (email: string, password: string, name: string): Promise<{ needsConfirmation: boolean }> => {
+  const signUp = async (email: string, password: string, name: string, dateOfBirth: string): Promise<{ needsConfirmation: boolean }> => {
     if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
     const cleanEmail = sanitizeEmail(email);
     const cleanName = sanitizeName(name, 60);
     if (!isValidEmail(cleanEmail) || !cleanName || password.length < 12 || password.length > 72) {
       throw new Error('Enter a valid email, a name, and a password between 12 and 72 characters.');
     }
+    if (!dateOfBirth) throw new Error('Enter your date of birth.');
     const limit = consume('auth', AUTH_LIMIT);
     if (!limit.allowed) {
       throw new Error(`Too many attempts. Please wait ${formatRetry(limit.retryAfterMs)} and try again.`);
@@ -184,6 +190,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     if (error) throw error;
     if (data.user && data.session && data.user.email_confirmed_at) {
+      const { error: ageError } = await supabase.rpc('set_user_age_verification', { p_date_of_birth: dateOfBirth });
+      if (ageError) {
+        await supabase.auth.signOut();
+        throw ageError;
+      }
       await applyUserSession(data.user);
     } else if (data.user && data.session) {
       await supabase.auth.signOut();
