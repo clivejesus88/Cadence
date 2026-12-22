@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckIcon, CalendarClockIcon, ChevronLeftIcon, GlobeIcon, LockIcon, PlusIcon, ShieldCheckIcon, SmartphoneIcon, CrownIcon, XIcon } from 'lucide-react';
 import { useSettings } from '../contexts/SettingsContext';
@@ -10,6 +10,7 @@ import { ToggleSwitch } from '../components/profile/ToggleSwitch';
 import { UpgradeSheet } from '../components/premium/UpgradeSheet';
 import { Modal, ModalHeader } from '../components/ui/Modal';
 import { NativeBlockerPanel } from '../components/blocking/NativeBlockerPanel';
+import { useNativeBlocker } from '../contexts/NativeBlockerContext';
 
 const dayLabels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const kindOptions: { kind: BlockingRuleKind; label: string; icon: typeof SmartphoneIcon }[] = [
@@ -176,7 +177,7 @@ function StepLabel({ n, title }: { n: string; title: string }) {
   );
 }
 
-function AppChip({ app, on, onToggle }: { app: { id: string; name: string; color: string }; on: boolean; onToggle: () => void }) {
+function AppChip({ app, icon, on, onToggle }: { app: { id: string; name: string; color: string }; icon?: string; on: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
@@ -186,7 +187,11 @@ function AppChip({ app, on, onToggle }: { app: { id: string; name: string; color
       on ? 'border-ember-400 bg-ember-500/15 text-white' : 'border-white/8 bg-white/[0.04] text-neutral-300 hover:bg-white/[0.08] active:bg-white/[0.12]'}`
       }>
       
-      <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: app.color }} />
+      {icon
+        ? <img src={icon} alt="" aria-hidden="true" className="h-9 w-9 flex-shrink-0 rounded-xl object-contain" />
+        : <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white" style={{ backgroundColor: app.color }}>
+            {app.name.slice(0, 1)}
+          </span>}
       <span className="min-w-0 flex-1 truncate text-left">{app.name}</span>
       <span className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
       on ? 'bg-ember-500 text-ink-950' : 'bg-white/10 text-transparent'}`
@@ -199,12 +204,23 @@ function AppChip({ app, on, onToggle }: { app: { id: string; name: string; color
 }
 
 function RuleEditor({ initial, onClose, onSave }: RuleEditorProps) {
+  const blocker = useNativeBlocker();
   const [kind, setKind] = useState<BlockingRuleKind>(initial.kind);
   const [appIds, setAppIds] = useState<string[]>(initial.appIds ?? []);
   const [days, setDays] = useState<number[]>(initial.days ?? []);
   const [start, setStart] = useState(initial.start ?? '09:00');
   const [end, setEnd] = useState(initial.end ?? '17:00');
   const [websitesRaw, setWebsitesRaw] = useState((initial.websites ?? []).join(', '));
+  const [installedAppIcons, setInstalledAppIcons] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!blocker) return;
+    void blocker.getInstalledApps().then((apps) => {
+      setInstalledAppIcons(Object.fromEntries(apps.map((app) => [app.id, app.icon])));
+    }).catch(() => {
+      setInstalledAppIcons({});
+    });
+  }, [blocker]);
 
   const toggleApp = (id: string) => {
     setAppIds((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
@@ -277,7 +293,7 @@ function RuleEditor({ initial, onClose, onSave }: RuleEditorProps) {
         <>
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             {blockedApps.map((app) =>
-            <AppChip key={app.id} app={app} on={appIds.includes(app.id)} onToggle={() => toggleApp(app.id)} />
+            <AppChip key={app.id} app={app} icon={installedAppIcons[app.id]} on={appIds.includes(app.id)} onToggle={() => toggleApp(app.id)} />
             )}
           </div>
           <p className="mt-3 text-xs text-neutral-500">

@@ -118,7 +118,8 @@ export function OnboardingFlow() {
           src={HERO_IMAGE_URL}
           alt=""
           aria-hidden="true"
-          decoding="async"
+          decoding="sync"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover object-[center_45%]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/35 to-ink-950/10 md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-ink-950/50" />
@@ -137,6 +138,8 @@ export function OnboardingFlow() {
               src="/icons/icon-512.png"
               alt=""
               aria-hidden="true"
+              decoding="sync"
+              fetchPriority="high"
               className="h-14 w-14 object-contain sm:h-16 sm:w-16 md:h-[72px] md:w-[72px]"
             />
             <span aria-hidden="true" className="font-sans text-5xl font-bold leading-none tracking-tight text-white sm:text-6xl md:text-7xl">
@@ -167,14 +170,12 @@ export function OnboardingFlow() {
     return (
       <div className="relative w-full min-h-[100dvh] flex flex-col overflow-x-hidden overflow-y-auto bg-ink-950 px-5 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <motion.img
-            initial={{ scale: 1.12 }}
-            animate={{ scale: 1.1 }}
-            transition={{ duration: 1.2, ease: 'easeOut' }}
+          <img
             src={HERO_BLUR_URL}
             alt=""
             aria-hidden="true"
-            decoding="async"
+            decoding="sync"
+            fetchPriority="high"
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-ink-950/45" />

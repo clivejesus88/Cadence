@@ -30,7 +30,7 @@ const webAppUrl = getWebAppEntryUrl();
 type BridgeRequest = {
   type: 'kade-native-blocker';
   id: string;
-  method: 'syncRules' | 'setFocusActive' | 'getStatus' | 'acceptDisclosure' | 'openSettings';
+  method: 'syncRules' | 'setFocusActive' | 'getStatus' | 'acceptDisclosure' | 'openSettings' | 'getInstalledApps';
   payload?: {
     rules?: unknown;
     active?: boolean;
@@ -42,7 +42,7 @@ function isBridgeRequest(value: unknown): value is BridgeRequest {
   const request = value as Partial<BridgeRequest>;
   return request.type === 'kade-native-blocker' &&
     typeof request.id === 'string' &&
-    ['syncRules', 'setFocusActive', 'getStatus', 'acceptDisclosure', 'openSettings'].includes(String(request.method));
+    ['syncRules', 'setFocusActive', 'getStatus', 'acceptDisclosure', 'openSettings', 'getInstalledApps'].includes(String(request.method));
 }
 
 function responseScript(response: { id: string; result?: unknown; error?: string }) {
@@ -84,6 +84,9 @@ export default function App() {
           break;
         case 'openSettings':
           KadeBlocker.openSettings();
+          break;
+        case 'getInstalledApps':
+          result = KadeBlocker.getInstalledApps();
           break;
       }
       webViewRef.current?.injectJavaScript(responseScript({ id: message.id, result }));

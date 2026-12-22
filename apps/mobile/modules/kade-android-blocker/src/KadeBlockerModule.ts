@@ -12,6 +12,7 @@ interface KadeBlockerNativeModule {
   setFocusActive(active: boolean): void;
   acceptDisclosure(): void;
   openSettings(): void;
+  getInstalledApps(): Array<{ id: string; packageName: string; name: string; icon: string }>;
 }
 
 export const nativeModule =

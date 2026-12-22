@@ -1,4 +1,4 @@
-import type { NativeBlockerActions, NativeBlockerStatus } from '../contexts/NativeBlockerContext';
+import type { NativeBlockerActions, NativeBlockerStatus, NativeInstalledApp } from '../contexts/NativeBlockerContext';
 import type { BlockingRule } from '../types/blocklist';
 
 type RequestMethod = keyof NativeBlockerActions;
@@ -79,4 +79,5 @@ export const webViewNativeBlockerActions: NativeBlockerActions = {
   getStatus: () => requestNative<NativeBlockerStatus>('getStatus'),
   acceptDisclosure: () => requestNative<void>('acceptDisclosure'),
   openSettings: () => requestNative<void>('openSettings'),
+  getInstalledApps: () => requestNative<NativeInstalledApp[]>('getInstalledApps'),
 };

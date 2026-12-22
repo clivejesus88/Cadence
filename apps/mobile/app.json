@@ -7,6 +7,11 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0d10"
+    },
     "plugins": ["./plugins/withKadeAccessibilityService"],
     "android": {
       "package": "app.kade.focus",

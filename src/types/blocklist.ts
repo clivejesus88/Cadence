@@ -3,6 +3,7 @@ export interface BlockedApp {
   name: string;
   color: string;
   blockedByDefault: boolean;
+  packages?: string[];
 }
 
 export type BlockingRuleKind = 'app' | 'schedule' | 'website';

@@ -29,3 +29,7 @@ export function openSettings(): void {
   }
   nativeModule.openSettings();
 }
+
+export function getInstalledApps(): Array<{ id: string; packageName: string; name: string; icon: string }> {
+  return nativeModule?.getInstalledApps() ?? [];
+}
