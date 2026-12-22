@@ -185,7 +185,7 @@ begin
   delete from public.shared_focus_participants
   where session_id = v_session.id
     and user_id <> v_session.host_id
-     and last_seen_at < now() - interval '90 seconds
+     and last_seen_at < now() - interval '90 seconds';
 
   if (select count(*) from public.shared_focus_participants where session_id = v_session.id) >= 8 then
     raise exception 'This focus room is full (8 people maximum)';
