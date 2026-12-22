@@ -7,6 +7,6 @@ version = '1.0.0'
 android {
   namespace "expo.modules.kadeblocker"
   defaultConfig {
-    minSdkVersion safeExtGet("minSdkVersion", 24)
+    minSdkVersion rootProject.ext.minSdkVersion
   }
 }

@@ -31,18 +31,21 @@ class KadeBlockerModule : Module() {
     }
 
     Function("setRules") { rulesJson: String ->
-      val context = appContext.reactContext ?: return@Function
+      val context = appContext.reactContext ?: return@Function null
       KadeBlockerPreferences.setRules(context, rulesJson)
+      null
     }
 
     Function("setFocusActive") { active: Boolean ->
-      val context = appContext.reactContext ?: return@Function
+      val context = appContext.reactContext ?: return@Function null
       KadeBlockerPreferences.setFocusActive(context, active)
+      null
     }
 
     Function("acceptDisclosure") {
-      val context = appContext.reactContext ?: return@Function
+      val context = appContext.reactContext ?: return@Function null
       KadeBlockerPreferences.setConsented(context, true)
+      null
     }
 
     Function("openSettings") {
@@ -51,6 +54,7 @@ class KadeBlockerModule : Module() {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
       if (activity != null) activity.startActivity(intent) else appContext.reactContext?.startActivity(intent)
+      null
     }
 
     Function("getInstalledApps") {
