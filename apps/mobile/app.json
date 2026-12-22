@@ -7,12 +7,18 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0a0d10"
-    },
-    "plugins": ["./plugins/withKadeAccessibilityService"],
+    "plugins": [
+      "./plugins/withKadeAccessibilityService",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0a0d10"
+        }
+      ]
+    ],
     "android": {
       "package": "app.kade.focus",
       "adaptiveIcon": {

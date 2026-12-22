@@ -1,7 +1,7 @@
 const AVATAR_CHOICE_KEY_PREFIX = 'cadence:avatar-selected:';
 const APP_TOUR_KEY_PREFIX = 'kade:app-tour-completed:';
 const APP_TOUR_PENDING_KEY_PREFIX = 'kade:app-tour-pending:';
-const RETURNING_USER_KEY = 'kade:returning-user';
+const RETURNING_USER_KEY = 'kade:returning-user:v2';
 
 export function markReturningUser(): void {
   try {

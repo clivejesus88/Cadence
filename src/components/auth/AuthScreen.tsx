@@ -26,6 +26,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
+  const [agePromptRequired, setAgePromptRequired] = useState(false);
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   const [pendingConfirmationEmail, setPendingConfirmationEmail] = useState('');
 
@@ -84,12 +85,17 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
         }
       } else {
         try {
-          if (!dateOfBirth) {
+          if (agePromptRequired && !dateOfBirth) {
             setError('Please enter your date of birth.');
             return;
           }
-          await signIn(cleanEmail, password, dateOfBirth);
+          await signIn(cleanEmail, password, agePromptRequired ? dateOfBirth : undefined);
         } catch (signInError) {
+          if (signInError instanceof Error && signInError.message === 'AGE_VERIFICATION_REQUIRED') {
+            setAgePromptRequired(true);
+            setError('Please enter your date of birth once to verify age.');
+            return;
+          }
           if (signInError instanceof Error && signInError.message.includes('confirm your email')) {
             setPendingConfirmationEmail(cleanEmail);
           }
@@ -250,7 +256,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
                   />
                 </div>
               </label>}
-              {(mode === 'signin' || mode === 'signup') && (
+              {(mode === 'signup' || (mode === 'signin' && agePromptRequired)) && (
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-medium text-neutral-400">Date of birth</span>
                   <input

@@ -1,5 +1,6 @@
 import { ComponentType, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import * as SplashScreen from 'expo-splash-screen';
 import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 import type { WebViewErrorEvent, WebViewHttpErrorEvent } from 'react-native-webview/lib/WebViewTypes';
@@ -54,6 +55,25 @@ export default function App() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (!loading) {
+      void SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [loading]);
+
+  useEffect(() => {
+    if (!loading) return;
+    const timeout = setTimeout(() => {
+      setLoading(false);
+      setLoadError('Kade is taking too long to connect. Check your connection and try again.');
+    }, 30000);
+    return () => clearTimeout(timeout);
+  }, [loading]);
 
   const onMessage = useCallback(async (event: WebViewMessageEvent) => {
     let message: unknown;

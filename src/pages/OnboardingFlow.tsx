@@ -13,7 +13,7 @@ import { Avatar } from '../components/profile/Avatar';
 import { avatarPresets, presetAvatarValue } from '../data/avatars';
 import { updateProfile as persistProfile } from '../db/repo';
 import { scheduleSync } from '../db/sync';
-import { hasChosenAvatar, markAppTourPending, markAvatarChosen, markReturningUser } from '../utils/onboarding';
+import { hasChosenAvatar, markAppTourPending, markAvatarChosen } from '../utils/onboarding';
 import { sanitizeName, sanitizeText } from '../utils/sanitize';
 import { trackAnalyticsEvent } from '../lib/analytics';
 
@@ -106,7 +106,6 @@ export function OnboardingFlow() {
     }
   };
   const next = () => {
-    if (step === 0) markReturningUser();
     setStep((s) => Math.min(s + 1, 5));
   };
 

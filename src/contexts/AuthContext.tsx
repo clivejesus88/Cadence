@@ -26,8 +26,9 @@ interface AuthContextValue {
   user: AppUser | null;
   loading: boolean;
   isConfigured: boolean;
-  signIn: (email: string, password: string, dateOfBirth: string) => Promise<void>;
+  signIn: (email: string, password: string, dateOfBirth?: string) => Promise<void>;
   signUp: (email: string, password: string, name: string, dateOfBirth: string) => Promise<{ needsConfirmation: boolean }>;
+  isAgeVerified: () => Promise<boolean>;
   resendConfirmation: (email: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -135,7 +136,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return initSync();
   }, []);
 
-  const signIn = async (email: string, password: string, dateOfBirth: string): Promise<void> => {
+  const isAgeVerified = async (): Promise<boolean> => {
+    if (!supabase) return false;
+    const { data, error } = await supabase.rpc('is_user_age_verified');
+    if (error) throw error;
+    return data === true;
+  };
+
+  const signIn = async (email: string, password: string, dateOfBirth?: string): Promise<void> => {
     if (!supabase) throw new Error('Supabase isn’t configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env to enable accounts.');
     const cleanEmail = sanitizeEmail(email);
     if (!isValidEmail(cleanEmail) || !password || password.length > 72) {
@@ -151,10 +159,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       throw new Error('Please confirm your email before signing in.');
     }
-    const { error: ageError } = await supabase.rpc('set_user_age_verification', { p_date_of_birth: dateOfBirth });
-    if (ageError) {
-      await supabase.auth.signOut();
-      throw ageError;
+    const alreadyVerified = await isAgeVerified();
+    if (!alreadyVerified) {
+      if (!dateOfBirth) {
+        await supabase.auth.signOut();
+        throw new Error('AGE_VERIFICATION_REQUIRED');
+      }
+      const { error: ageError } = await supabase.rpc('set_user_age_verification', { p_date_of_birth: dateOfBirth });
+      if (ageError) {
+        await supabase.auth.signOut();
+        throw ageError;
+      }
     }
     markReturningUser();
     setRecoveryMode(false);
@@ -263,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     isConfigured: isSupabaseConfigured,
     signIn,
+    isAgeVerified,
     signUp,
     resendConfirmation,
     requestPasswordReset,
