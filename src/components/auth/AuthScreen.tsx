@@ -142,7 +142,7 @@ export function AuthScreen({ onSuccess, onBack, initialMode = 'signin' }: AuthSc
         : 'Welcome back';
 
   return (
-    <div className="relative w-full min-h-[100dvh] overflow-hidden bg-ink-950">
+    <div className="relative h-[100dvh] w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-ink-950">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <img src={HERO_IMAGE_URL} alt="" className="h-full w-full scale-110 object-cover blur-2xl" />
         <div className="absolute inset-0 bg-ink-950/50" />

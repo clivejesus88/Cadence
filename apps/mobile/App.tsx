@@ -1,7 +1,7 @@
 import { ComponentType, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 import type { WebViewErrorEvent, WebViewHttpErrorEvent } from 'react-native-webview/lib/WebViewTypes';
 import { WebView } from 'react-native-webview';
@@ -27,6 +27,21 @@ function getWebAppEntryUrl(): string {
 }
 
 const webAppUrl = getWebAppEntryUrl();
+
+const nativeBridgeBootstrap = `
+  window.__KADE_NATIVE_APP__ = true;
+  window.__KADE_NATIVE_APP_PLATFORM__ = ${JSON.stringify(Platform.OS)};
+  (function () {
+    var viewport = document.querySelector('meta[name="viewport"]');
+    if (!viewport) {
+      viewport = document.createElement('meta');
+      viewport.name = 'viewport';
+      document.head.appendChild(viewport);
+    }
+    viewport.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+  })();
+  true;
+`;
 
 type BridgeRequest = {
   type: 'kade-native-blocker';
@@ -55,6 +70,8 @@ export default function App() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [overlayVisible, setOverlayVisible] = useState(true);
+  const overlayOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -65,6 +82,19 @@ export default function App() {
       void SplashScreen.hideAsync().catch(() => undefined);
     }
   }, [loading]);
+
+  useEffect(() => {
+    if (loading || loadError) {
+      overlayOpacity.setValue(1);
+      setOverlayVisible(true);
+      return;
+    }
+    Animated.timing(overlayOpacity, {
+      toValue: 0,
+      duration: 220,
+      useNativeDriver: true,
+    }).start(() => setOverlayVisible(false));
+  }, [loadError, loading, overlayOpacity]);
 
   useEffect(() => {
     if (!loading) return;
@@ -151,6 +181,14 @@ export default function App() {
         domStorageEnabled
         sharedCookiesEnabled
         thirdPartyCookiesEnabled
+        injectedJavaScriptBeforeContentLoaded={nativeBridgeBootstrap}
+        nestedScrollEnabled
+        overScrollMode="content"
+        bounces
+        scrollEnabled
+        automaticallyAdjustContentInsets={false}
+        contentInsetAdjustmentBehavior="never"
+        keyboardDisplayRequiresUserAction={false}
         allowsBackForwardNavigationGestures
         onMessage={(event: WebViewMessageEvent) => void onMessage(event)}
         onNavigationStateChange={(state: WebViewNavigation) => setCanGoBack(state.canGoBack)}
@@ -171,8 +209,8 @@ export default function App() {
           }
         }}
       />
-      {(loading || loadError) && (
-        <View style={styles.overlay}>
+      {overlayVisible && (
+        <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
           {loading && !loadError ? (
             <>
               <ActivityIndicator color="#fb923c" />
@@ -187,7 +225,7 @@ export default function App() {
               </Pressable>
             </>
           )}
-        </View>
+        </Animated.View>
       )}
     </View>
   );
