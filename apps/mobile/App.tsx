@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ComponentType, useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { WebViewMessageEvent, WebViewNavigation, WebView as WebViewType } from 'react-native-webview';
+import type { WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 import { WebView } from 'react-native-webview';
 import * as KadeBlocker from './modules/kade-android-blocker/src';
+
+// react-native-webview's SDK typings currently resolve too narrowly under
+// this Expo/React Native toolchain, at the component boundary.
+const WebViewComponent = WebView as unknown as ComponentType<any>;
 
 const webAppUrl = process.env.EXPO_PUBLIC_WEB_APP_URL?.trim() || 'https://kadestudy.cc';
 
@@ -30,7 +34,7 @@ function responseScript(response: { id: string; result?: unknown; error?: string
 }
 
 export default function App() {
-  const webViewRef = useRef<WebViewType>(null);
+  const webViewRef = useRef<any>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -100,7 +104,7 @@ export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar hidden />
-      <WebView
+      <WebViewComponent
         ref={webViewRef}
         source={{ uri: webAppUrl }}
         style={styles.webView}
@@ -157,7 +161,7 @@ const styles = StyleSheet.create({
   },
   webView: { flex: 1, backgroundColor: '#0a0d10' },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#0a0d10',
