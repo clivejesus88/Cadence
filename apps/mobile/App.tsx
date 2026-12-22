@@ -197,9 +197,6 @@ export default function App() {
         onMessage={(event: WebViewMessageEvent) => void onMessage(event)}
         onNavigationStateChange={(state: WebViewNavigation) => setCanGoBack(state.canGoBack)}
         onShouldStartLoadWithRequest={handleNavigation}
-        onLoadStart={() => {
-          if (!initialLoadComplete.current) setLoading(true);
-        }}
         onLoadEnd={() => {
           initialLoadComplete.current = true;
           setLoading(false);
